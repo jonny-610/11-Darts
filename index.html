@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-Xo7SpOtMHhHkq6/UVLjWj8RPLeRLyaUpxpbDUD5AaxY=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-X7XEuCfAsFcqHfVyWSDP86RY7RBnCsl6vvLtnfIRd/M=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -1018,10 +1018,11 @@ const ONES=["","one","two","three","four","five","six","seven","eight","nine","t
 function words(n){if(n===0)return "no score";if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");return ONES[Math.floor(n/100)]+" hundred"+(n%100?" and "+words(n%100):"")}
 // Jon's recorded voice (files in /voice). Falls back to the computer voice if a clip is missing.
 let VTOK=0,VAU=null;
+const USE_CLIPS=false; // 2 Dec: Jon asked for the phone (robot) voice instead of his recordings. Set true to bring the clips back.
 function vTts(t){return new Promise(res=>{if(!("speechSynthesis" in window)||!t)return res();try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=SANTA?0.82:0.95;u.pitch=SANTA?0.2:0.9;const vs=speechSynthesis.getVoices();const v=(SANTA&&vs.find(v=>/en-GB/i.test(v.lang)&&/male|daniel|george|arthur|ryan|oliver/i.test(v.name)))||vs.find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,6000)}catch(_){res()}})}
 function vClip(k,t){return new Promise(res=>{try{const a=new Audio((/^\d+$/.test(k)&&+k<=90?"/voice/":"/voice%20part2/")+k+".mp3");VAU=a;let done=false;const fin=ok=>{if(done)return;done=true;ok?res():vTts(t).then(res)};a.onended=()=>fin(true);a.onerror=()=>fin(false);a.play().catch(()=>fin(false));setTimeout(()=>fin(true),8000)}catch(_){vTts(t).then(res)}})}
 async function vSay(parts,cap){caption(cap);if(!CALLER)return;const tok=++VTOK;try{if(VAU)VAU.pause();speechSynthesis.cancel()}catch(_){}
-  for(const p of parts){if(tok!==VTOK)return;await (p.k&&!SANTA?vClip(p.k,p.t):vTts(p.t))}}
+  for(const p of parts){if(tok!==VTOK)return;await (p.k&&!SANTA&&USE_CLIPS?vClip(p.k,p.t):vTts(p.t))}}
 function say(t){caption(t);if(!CALLER||!("speechSynthesis" in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=0.95;u.pitch=0.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){}}
 let ANN_ID=null;
 function callLast(){if(!SC)return;const st=SC.st;
@@ -1032,7 +1033,7 @@ function callLast(){if(!SC)return;const st=SC.st;
   let t=last.bust?"no score":last.co?(st.done?"game shot, and the match!":"game shot, and the leg!"):(last.s===180?"one hundred and eighty!":words(last.s));if(SANTA){if(last.bust)t="Bust! Straight on the naughty list.";else if(last.s===180)t="Ho ho ho! One hundred and eighty!";else if(last.co)t+=" That's one for the nice list!"}
   const tk=last.bust?"no_score":last.co?(st.done?"game_shot_match":"game_shot_leg"):(last.s>0?String(last.s):"no_score");
   const cur=st.legs[st.legs.length-1],nx=turnOf(cur);let req=null;if(!st.done&&nx&&!last.co){const r=legRem(cur,nx);if(r<=170&&!BOGEY.includes(r)){const nm=callName(nx==="A"?SC.m.player_a:SC.m.player_b);req={p:[{t:nm},{k:"you_require",t:"you require"},{k:String(r),t:words(r)}],c:nm+", you require "+words(r)}}}
-  clearTimeout(window.REQ_T);vSay([{k:tk,t}],t);if(req)window.REQ_T=setTimeout(()=>vSay(req.p,req.c),3000);if(SC.mode==="online"&&last.p&&last.p!==SC.side&&!st.done)buzzTurn()}
+  clearTimeout(window.REQ_T);{const my=CALLER?VTOK+1:VTOK;vSay([{k:tk,t}],t).then(()=>{if(req&&VTOK===my)window.REQ_T=setTimeout(()=>{if(VTOK===my)vSay(req.p,req.c)},2000)})}if(SC.mode==="online"&&last.p&&last.p!==SC.side&&!st.done)buzzTurn()}
 
 // ---------- hook into the scorer ----------
 const _openScorerV=openScorer;
