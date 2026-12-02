@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-/8VPSwUqBp8usdkZDhsn6UgmWrfrI3fYF/wwhZ2nB6M=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-+1nyXE2EF7o5DQgBHUE//0/P8OlV2bfIRoEj/6XL/Do=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -2439,7 +2439,7 @@ function tReqOpen(){let o=$("trqPop");if(!o){o=document.createElement("div");o.i
   setTimeout(()=>{const x=$("trqName");if(x)x.focus()},50)}
 const _cupRenderPlay=renderPlay;
 renderPlay=function(){const r=_cupRenderPlay.apply(this,arguments);const out=$("playOut");if(!out||!ME||!isMember())return r;
-  out.querySelectorAll("#tCard [data-tent]").forEach(b=>{const t=TOURNS.find(x=>x.id===+b.dataset.tent);if(t&&t.everyone){const s=document.createElement("span");s.className="pill ok";s.textContent="✅ You're in";b.replaceWith(s)}});
+  out.querySelectorAll("#tCard [data-tent]").forEach(b=>{const t=TOURNS.find(x=>x.id===+b.dataset.tent);if(t&&t.everyone&&!t.auto){const s=document.createElement("span");s.className="pill ok";s.textContent="✅ You're in";b.replaceWith(s)}});
   const tc=$("tCard");if(tc&&!$("tReqBox")){const mine=TOURNS.filter(t=>t.organiser===ME.id&&["requested","open","groups","knockout"].includes(t.status));
     const d=document.createElement("div");d.id="tReqBox";d.style.marginTop="12px";
     d.innerHTML=`<h3>Run your own tournament</h3>${mine.length?`<p class="note">${mine.map(t=>`<b>${esc(t.name)}</b>: ${T_ST[t.status]||t.status}`).join("<br>")}</p>`:""}<button class="btn" id="tReqGo">🏆 Ask to run a tournament</button>`;
@@ -3643,16 +3643,17 @@ function fridayCard(){const mh=$("memberHome");if(!mh||mh.hidden||!ME||!isMember
   $("friGo").onclick=async()=>{$("friGo").disabled=true;const {error}=await db.rpc("v2_tourn_enter",{p_id:t.id,p_join:!inn});if(error){$("friErr").textContent=error.message;$("friGo").disabled=false}else{toast11(inn?"You're out of the Friday Cup.":"You're in the Friday Cup.");load()}}}
 (function(){const _r=render;render=function(){const r=_r.apply(this,arguments);try{fridayCard()}catch(e){console.warn(e)}return r}})();
 
-// ===================== 40 Play page: every box is a dropdown (remembers open/closed per box) =====================
-function playDropdowns(){const out=$("playOut");if(!out)return;let mem={};try{mem=JSON.parse(localStorage.getItem("11d-playdd")||"{}")}catch(_){}
-  [...out.children].forEach(c=>{if(!c.classList.contains("card")||c.tagName==="DETAILS"||c.dataset.dd)return;const h=c.querySelector(":scope > h2");if(!h)return;
-    const key=h.textContent.trim().slice(0,40);if(!/^(Your matches|Check your results|🏆 Tournaments|Results|Past|History)/i.test(key))return;const d=document.createElement("details");d.className=c.className+" u3dd";if(c.id){d.id=c.id;c.removeAttribute("id")}d.dataset.dd="1";
-    const def=/^Your matches|^Check your results/i.test(key);d.open=key in mem?!!mem[key]:def;
-    const sm=document.createElement("summary");sm.style.cssText="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px";
-    h.style.margin="0";sm.appendChild(h);const ch=document.createElement("span");ch.className="u3chev";ch.setAttribute("aria-hidden","true");ch.style.fontSize="22px";ch.textContent="▾";sm.appendChild(ch);
-    const body=document.createElement("div");body.style.marginTop="10px";while(c.firstChild)body.appendChild(c.firstChild);d.append(sm,body);
-    d.addEventListener("toggle",()=>{mem[key]=d.open;try{localStorage.setItem("11d-playdd",JSON.stringify(mem))}catch(_){}});c.replaceWith(d)})}
+// ===================== 40 Play page: every box folds by tapping its heading (remembers open/closed per box) =====================
+{const st=document.createElement("style");st.textContent="#playOut > .card.ddc > h2.ddh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}#playOut > .card.ddc > h2.ddh::after{content:'▾';font-size:22px}#playOut > .card.ddc.ddclosed > h2.ddh::after{content:'▸'}#playOut > .card.ddc.ddclosed > :not(h2){display:none!important}#playOut > .card.ddc.ddclosed > h2.ddh{margin:0}";document.head.appendChild(st)}
+function playMem(){try{return JSON.parse(localStorage.getItem("11d-playdd")||"{}")}catch(_){return {}}}
+function playDropdowns(){const out=$("playOut");if(!out)return;const mem=playMem();
+  if(!out.dataset.ddw){out.dataset.ddw="1";out.addEventListener("click",e=>{const h=e.target.closest("h2.ddh");if(!h||h.parentElement.parentElement!==out||e.target.closest("a,button"))return;
+    const c=h.parentElement;c.classList.toggle("ddclosed");const m=playMem();m[h.dataset.ddk]=!c.classList.contains("ddclosed");try{localStorage.setItem("11d-playdd",JSON.stringify(m))}catch(_){}})}
+  [...out.children].forEach(c=>{if(!c.classList.contains("card"))return;const h=c.querySelector(":scope > h2");if(!h||h.classList.contains("ddh"))return;
+    const key=h.textContent.trim().slice(0,40);h.classList.add("ddh");h.dataset.ddk=key;h.setAttribute("role","button");h.tabIndex=0;c.classList.add("ddc");
+    const open=key in mem?!!mem[key]:/^(Your matches|Check your results|🎯 Want to play)/i.test(key);c.classList.toggle("ddclosed",!open)})}
 {const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);try{playDropdowns()}catch(e){console.warn(e)}return r}}
+{const mo=new MutationObserver(()=>{try{playDropdowns()}catch(_){}});const go=()=>{const o=$("playOut");if(o)mo.observe(o,{childList:true})};go()}
 
 load();
 </script>
