@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-svKL8RN7D8FWNvHX79Cd+vaEGY+AOUL87/gOTGi0bts=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-iocLZdykjJhJ+hkrM6ktvlaFZb5UyqyGPOLA5dmy8Kw=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -1012,7 +1012,8 @@ function vidUpdate(){const box=vidEl();const on=SC&&SC.mode==="online"&&(V.live|
 let CALLER=true;try{CALLER=localStorage.getItem("11d-caller")!=="0"}catch(_){}
 let SAID=null;
 // Festive Santa caller: on by default until 1 Jan, can be switched off. Uses the phone voice, set deep and slow.
-const SANTA_ON=Date.now()<new Date("2027-01-01T00:00:00").getTime();let SANTA=SANTA_ON;try{if(localStorage.getItem("11d-santa")==="0")SANTA=false}catch(_){}
+const SANTA_ON=false; // switched off 2 Dec at Jon's request: his own recorded voice is back
+let SANTA=SANTA_ON;try{if(localStorage.getItem("11d-santa")==="0")SANTA=false}catch(_){}
 const ONES=["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
 function words(n){if(n===0)return "no score";if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");return ONES[Math.floor(n/100)]+" hundred"+(n%100?" and "+words(n%100):"")}
 // Jon's recorded voice (files in /voice). Falls back to the computer voice if a clip is missing.
