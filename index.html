@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-pj8z8hKZeQdzfPvqHMdG/PLTA0QbNJGZrJueOnT/weA=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-DDM7GjInRZgDht3IBUQt2aaeraiwrX7ufc6JtIT/Qes=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -588,9 +588,9 @@ function renderPlay(){const out=$("playOut");if(!ME){out.innerHTML="";return}
   const waiting=ms.filter(m=>m.status==="submitted"&&m.submitted_by===ME.id);
   const inC=CHALL.filter(c=>c.to_id===ME.id&&c.status==="open"&&new Date(c.expires_at)>now);
   const outC=CHALL.filter(c=>c.from_id===ME.id&&["open"].includes(c.status)&&c.kind!=="fun");const outF=CHALL.filter(c=>c.from_id===ME.id&&c.status==="open"&&c.kind==="fun"&&new Date(c.expires_at)>now);
-  const card=m=>`<div class="item"><b>${KIND[m.kind]}${m.week?" · week "+m.week:""}${m.coach_me?' · <span class="pill">Coach me</span>':""}</b> v ${nameLink(opp(m,ME.id))}
-     <div class="note">${fmtLabel(m).replace(/^./,c=>c.toUpperCase())}${m.start_score&&m.start_score!==501?" · "+m.start_score:""} · play by ${fmtD(m.due_at)}</div>${cancelBox(m)}
-     <div class="row" style="margin-top:8px"><button class="btn primary" data-score="${m.id}" data-mode="local">Score on one phone</button><button class="btn primary" data-score="${m.id}" data-mode="online">Score online</button><button class="btn" data-app="${m.id}">Enter result from an app</button></div><div data-appform="${m.id}"></div></div>`;
+  const card=m=>`<details class="item u3dd"${toPlay.length===1?" open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><span><b>${KIND[m.kind]}${m.week?" · week "+m.week:""}${m.coach_me?' · <span class="pill">Coach me</span>':""}</b> v ${nameLink(opp(m,ME.id))}
+     <span class="note" style="display:block">${fmtLabel(m).replace(/^./,c=>c.toUpperCase())}${m.start_score&&m.start_score!==501?" · "+m.start_score:""} · play by ${fmtD(m.due_at)}</span></span><span class="u3chev" aria-hidden="true" style="font-size:22px">▾</span></summary>${cancelBox(m)}
+     <div class="row" style="margin-top:8px"><button class="btn primary" data-score="${m.id}" data-mode="local">Score on one phone</button><button class="btn primary" data-score="${m.id}" data-mode="online">Score online</button><button class="btn" data-app="${m.id}">Enter result from an app</button></div><div data-appform="${m.id}"></div></details>`;
   const res=m=>{const [a,b]=myLegs(m,ME.id),sa=myStats(m,ME.id),so=myStats(m,opp(m,ME.id));return `<b>${a}-${b}</b> v ${nameLink(opp(m,ME.id))} · your avg ${(+sa.tda||0).toFixed(2)}, theirs ${(+so.tda||0).toFixed(2)}`};
   out.innerHTML=`
    <div class="card"><h2>Your matches</h2>${toPlay.length?`<div class="list">${toPlay.map(card).join("")}</div>`:`<p class="note">Nothing to play right now. ${STATE.profile.status==="placement"?"Placement matches are paired automatically as other players join.":"League fixtures are released every Monday."}</p>`}
@@ -3631,6 +3631,17 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
 (function(){const _i=omItems;omItems=function(){const r=_i.apply(this,arguments);if(U3&&r&&r.you)r.you.unshift(["unit","🔒 "+U3.name]);return r};
   const _g=omGo;omGo=function(k){if(k==="unit"){omClose();show("unit");return}return _g.apply(this,arguments)};
   const _c=typeof omIsCur==="function"?omIsCur:null;if(_c)omIsCur=function(k){return k==="unit"?CUR==="unit":_c.apply(this,arguments)}})();
+
+// ===================== 39 Friday Cup "I'm in" on the home page =====================
+function fridayCard(){const mh=$("memberHome");if(!mh||mh.hidden||!ME||!isMember())return;
+  const t=TOURNS.filter(x=>x.auto&&x.status==="open"&&new Date(x.starts_at)-5*60000>Date.now()).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at))[0];
+  let c=$("friCard");if(!t){if(c)c.remove();return}
+  if(!c){c=document.createElement("div");c.className="card";c.id="friCard";const nx=$("nextCard");nx?nx.after(c):mh.prepend(c)}
+  const inn=tIn(t.id),n=tEntrants(t.id).length;
+  c.innerHTML=`<h2>🏆 ${esc(t.name)} · 19:00</h2><p>Straight knockout, first to 3, played online. Entries close 18:55, draw at 19:00.</p><p class="note">${n} in so far${inn?" · <b>you're in</b>":""}</p>
+    <button class="btn ${inn?"":"primary"}" id="friGo" style="min-height:52px;${inn?"":"width:100%"}">${inn?"I can't make it":"I'm in"}</button><p class="err" id="friErr"></p>`;
+  $("friGo").onclick=async()=>{$("friGo").disabled=true;const {error}=await db.rpc("v2_tourn_enter",{p_id:t.id,p_join:!inn});if(error){$("friErr").textContent=error.message;$("friGo").disabled=false}else{toast11(inn?"You're out of the Friday Cup.":"You're in the Friday Cup.");load()}}}
+(function(){const _r=render;render=function(){const r=_r.apply(this,arguments);try{fridayCard()}catch(e){console.warn(e)}return r}})();
 
 load();
 </script>
