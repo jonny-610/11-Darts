@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-tgJKGxgMopil/A6rw3E4OSRqOif9RGCig4Gl2ac4jvc=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-ekKY6PLhTr1x022FlwHJX/JPXgDDYhIbdqetKADFcGU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3512,7 +3512,7 @@ function dblState(log,n){let i=0,u=0;const res=[];for(const h of log){u++;if(h){
 
 // ===================== 38 Private unit leagues (2 Dec) =====================
 // Join with 11darts.com/?unit=CODE. Members only: unit name, players and results are hidden from everyone else.
-let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false;
+let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[];
 try{const q=new URLSearchParams(location.search).get("unit");if(q){localStorage.setItem("unitCode",q);history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
 {const sec=document.createElement("section");sec.id="v-unit";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="unitOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
 async function unitLoad(){U3S=[];U3=null;if(!ME)return;
@@ -3526,7 +3526,8 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
     db.from("unit_results").select("*").eq("unit_id",U3.id).eq("voided",false).order("match_date",{ascending:false}),
     db.from("unit_tournaments").select("*").eq("unit_id",U3.id).order("starts_at")]);
   U3P=pl.data||[];U3R=rs.data||[];U3T=ts.data||[];
-  U3E=U3T.length?((await db.from("unit_t_entries").select("*").in("tournament_id",U3T.map(t=>t.id))).data||[]):[]}
+  U3E=U3T.length?((await db.from("unit_t_entries").select("*").in("tournament_id",U3T.map(t=>t.id))).data||[]):[];
+  U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
 const _uLoad=load;load=async function(){const uv=CUR==="unit";const r=await _uLoad.apply(this,arguments);try{await unitLoad()}catch(e){console.warn(e)}
   if(U3&&(uv||(!U3L&&CUR==="home"))){U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit()}
   else if(!ME){let c=null;try{c=localStorage.getItem("unitCode")}catch(_){}if(c)unitInviteNote()}return r};
@@ -3549,6 +3550,10 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
   if(!me){body=pend?`<div class="card"><h2>Waiting for approval</h2><p>You asked to be <b>${esc(pend.name)}</b>. Jon will approve it shortly.</p></div>`:
     `<div class="card"><h2>Which name is yours?</h2><p class="note">Tap your name from Season 1 so your results come with you.</p><div class="chips">${U3P.filter(p=>!p.user_id).map(p=>`<button class="chip" data-uclaim="${p.id}">${esc(p.name)}</button>`).join("")}</div>
      <p style="margin-top:12px"><button class="btn" id="uNew">I'm new to this league</button></p></div>`}
+  if(me){const sg=U3SG.find(x=>x.player_id===me.id);
+    body+=`<div class="card" style="border:2px solid var(--accent,#C8102E)"><h2>Season 2 · starts Mon 11 Jan</h2><p>One table. Play everyone twice, any order, over 15 weeks.</p>
+      ${sg?`<p><b>${sg.answer==="in"?"✓ You're in.":"You've said you're out."}</b></p><button class="btn" data-usg="${sg.answer==="in"?0:1}">${sg.answer==="in"?"Actually, I can't play":"Actually, count me in"}</button>`
+      :`<div class="row" style="gap:10px"><button class="btn primary" data-usg="1" style="flex:1;min-height:52px">I'm in</button><button class="btn" data-usg="0" style="flex:1;min-height:52px">Not this season</button></div>`}</div>`}
   if(U3TAB==="table"){const t=unitTable();const divs=[...new Set(U3P.map(p=>p.division).filter(d=>d!=null))].sort();
     body+=divs.map(dv=>{const r=t.filter(x=>x.p.division===dv&&(x.P||x.p.status==="Active")).sort((a,b)=>b.Pts-a.Pts||(b.F-b.A)-(a.F-a.A)||b.F-a.F);
       return `<div class="card"><h2>Division ${dv}</h2><div class="tw"><table><tr><th>#</th><th style="text-align:left">Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/-</th><th>Avg</th><th>Pts</th></tr>
@@ -3567,6 +3572,10 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       <p class="note">${ent.map(e=>esc(U3PN(e.player_id))).join(", ")||"No entries yet."}</p>
       ${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
+    const ans=id=>(U3SG.find(x=>x.player_id===id)||{}).answer,ppl=U3P.filter(p=>p.status!=="Withdrawn"||ans(p.id));
+    const grp=(t,l)=>`<h3 style="margin:12px 0 4px">${t} (${l.length})</h3>${l.length?l.map(p=>`<div style="padding:4px 0">${esc(p.name)} <span class="note">${p.user_id?"· signed in":"· not signed in yet"}</span></div>`).join(""):"<p class='note'>Nobody.</p>"}`;
+    body+=`<div class="card"><h2>Season 2 sign-ups</h2><p class="note">Withdrawn players only show if they answer.</p>
+      ${grp("✓ In",ppl.filter(p=>ans(p.id)==="in"))}${grp("✗ Out",ppl.filter(p=>ans(p.id)==="out"))}${grp("? Not answered",ppl.filter(p=>!ans(p.id)))}</div>`;
     body+=`<div class="card"><h2>Name requests</h2>${cl.length?cl.map(p=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>Someone wants to be <b>${esc(p.name)}</b></span><span><button class="btn primary" data-uca="${p.id}" data-ok="1">Approve</button> <button class="btn" data-uca="${p.id}" data-ok="0">Decline</button></span></div>`).join(""):"<p class='note'>None waiting.</p>"}</div>
      <div class="card"><h2>Disputed results</h2>${dis.length?dis.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(U3PN(r.pa))}</b> ${r.legs_a}–${r.legs_b} <b>${esc(U3PN(r.pb))}</b><div class="note">${esc(r.dispute_note||"")}</div>
        <div class="row" style="margin-top:6px;gap:6px"><button class="btn" data-uad="${r.id}" data-a="confirm">Score is right</button><button class="btn" data-uad="${r.id}" data-a="swap">Swap the score</button><button class="btn" data-uad="${r.id}" data-a="void">Delete result</button></div></div>`).join(""):"<p class='note'>None.</p>"}</div>
@@ -3584,6 +3593,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
     if(!opp){e.textContent="Choose your opponent.";return}const st=v=>v?{tda:+v}:null;
     sd.disabled=true;const {error}=await db.rpc("v3_unit_submit",{p_unit:U3.id,p_opp:opp,p_me_legs:a,p_opp_legs:b,p_me_stats:st($("uMeA").value),p_opp_stats:st($("uOpA").value),p_date:$("uDt").value||null});sd.disabled=false;
     if(error){e.textContent=error.message;return}toast11("Result sent. Your opponent will confirm it.");U3TAB="results";await unitLoad();renderUnit()});
+  o.querySelectorAll("[data-usg]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_signup",{p_unit:U3.id,p_in:b.dataset.usg==="1"});if(error)throw error;toast11(b.dataset.usg==="1"?"You're in for Season 2.":"Got it. Thanks for letting us know.");await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-ucup]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_cup_enter",{p_t:+b.dataset.ucup,p_in:b.dataset.in==="1"});if(error)throw error;await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-uca]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_claim",{p_player:+b.dataset.uca,p_ok:b.dataset.ok==="1"});if(error)throw error;await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-uad]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_result",{p_id:+b.dataset.uad,p_action:b.dataset.a});if(error)throw error;await unitLoad();renderUnit()}));
