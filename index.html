@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-DDM7GjInRZgDht3IBUQt2aaeraiwrX7ufc6JtIT/Qes=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-/8VPSwUqBp8usdkZDhsn6UgmWrfrI3fYF/wwhZ2nB6M=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3642,6 +3642,17 @@ function fridayCard(){const mh=$("memberHome");if(!mh||mh.hidden||!ME||!isMember
     <button class="btn ${inn?"":"primary"}" id="friGo" style="min-height:52px;${inn?"":"width:100%"}">${inn?"I can't make it":"I'm in"}</button><p class="err" id="friErr"></p>`;
   $("friGo").onclick=async()=>{$("friGo").disabled=true;const {error}=await db.rpc("v2_tourn_enter",{p_id:t.id,p_join:!inn});if(error){$("friErr").textContent=error.message;$("friGo").disabled=false}else{toast11(inn?"You're out of the Friday Cup.":"You're in the Friday Cup.");load()}}}
 (function(){const _r=render;render=function(){const r=_r.apply(this,arguments);try{fridayCard()}catch(e){console.warn(e)}return r}})();
+
+// ===================== 40 Play page: every box is a dropdown (remembers open/closed per box) =====================
+function playDropdowns(){const out=$("playOut");if(!out)return;let mem={};try{mem=JSON.parse(localStorage.getItem("11d-playdd")||"{}")}catch(_){}
+  [...out.children].forEach(c=>{if(!c.classList.contains("card")||c.tagName==="DETAILS"||c.dataset.dd)return;const h=c.querySelector(":scope > h2");if(!h)return;
+    const key=h.textContent.trim().slice(0,40);if(!/^(Your matches|Check your results|🏆 Tournaments|Results|Past|History)/i.test(key))return;const d=document.createElement("details");d.className=c.className+" u3dd";if(c.id){d.id=c.id;c.removeAttribute("id")}d.dataset.dd="1";
+    const def=/^Your matches|^Check your results/i.test(key);d.open=key in mem?!!mem[key]:def;
+    const sm=document.createElement("summary");sm.style.cssText="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px";
+    h.style.margin="0";sm.appendChild(h);const ch=document.createElement("span");ch.className="u3chev";ch.setAttribute("aria-hidden","true");ch.style.fontSize="22px";ch.textContent="▾";sm.appendChild(ch);
+    const body=document.createElement("div");body.style.marginTop="10px";while(c.firstChild)body.appendChild(c.firstChild);d.append(sm,body);
+    d.addEventListener("toggle",()=>{mem[key]=d.open;try{localStorage.setItem("11d-playdd",JSON.stringify(mem))}catch(_){}});c.replaceWith(d)})}
+{const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);try{playDropdowns()}catch(e){console.warn(e)}return r}}
 
 load();
 </script>
