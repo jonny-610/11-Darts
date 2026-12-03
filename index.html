@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-1rrNKhuHWA1lNlcHTjpcbL1XwOqzQYjY68ewbehUALE=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-6g9XRy/eb25wZsBbC0ql+wLCrBBBLity2u28ow0epo0=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -1909,7 +1909,7 @@ function renderTourn(){const out=$("tOut");if(!out)return;const t=TOURNS.find(x=
 function tournCardHTML(){const list=TOURNS.filter(t=>!["rejected","cancelled"].includes(t.status)&&(t.status!=="requested"||isStaffMe())).slice(0,8);
   return `<div class="card" id="tCard"><h2>🏆 Tournaments</h2>${list.length?`<div class="list">${list.map(t=>{const n=tEntrants(t.id).length,inn=tIn(t.id),before=new Date(t.starts_at)>new Date();
      return `<div class="item"><b>${esc(t.name)}</b> <span class="pill">${T_ST[t.status]}</span><div class="note">${tWhen(t)} · ${n} entered${inn?" · <b>you're in</b>":""}${t.champion?` · 🥇 ${esc(PN(t.champion))}`:""}</div>
-      <div class="row" style="margin-top:8px">${t.status==="open"&&before?`<button class="btn ${inn?"":"primary"}" data-tent="${t.id}" data-in="${inn?0:1}">${inn?"Leave":"Enter"}</button>`:""}<button class="btn" data-tview="${t.id}">View</button></div></div>`}).join("")}</div>`:'<p class="note">No tournaments yet. Admins and Chalkers set them up.</p>'}<p class="err" id="tcErr"></p></div>`}
+      <div class="row" style="margin-top:8px">${t.status==="open"&&before&&!t.unit_id?`<button class="btn ${inn?"":"primary"}" data-tent="${t.id}" data-in="${inn?0:1}">${inn?"Leave":"Enter"}</button>`:""}<button class="btn" data-tview="${t.id}">View</button></div></div>`}).join("")}</div>`:'<p class="note">No tournaments yet. Admins and Chalkers set them up.</p>'}<p class="err" id="tcErr"></p></div>`}
 const _renderPlayT=renderPlay;renderPlay=function(){_renderPlayT();const out=$("playOut");if(!out||!ME||!isMember())return;
   const w=document.createElement("div");w.innerHTML=tournCardHTML();const first=out.firstElementChild;(first?first.nextSibling:null)?out.insertBefore(w.firstElementChild,first.nextSibling):out.appendChild(w.firstElementChild);
   out.querySelectorAll("#tCard [data-tview]").forEach(b=>b.onclick=()=>show("tourn:"+b.dataset.tview));
@@ -3595,8 +3595,10 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       <p class="err" id="uErr"></p><button class="btn primary" id="uSend" style="width:100%;min-height:52px">Send result</button></div>`:`<div class="card"><p>Pick your name first (above).</p></div>`}
   else if(U3TAB==="cup"){body+=U3T.length?U3T.map(t=>{const ent=U3E.filter(e=>e.tournament_id===t.id),inn=me&&ent.some(e=>e.player_id===me.id);
       return `<div class="card"><h2>🏆 ${esc(t.name)}</h2><p>${t.starts_at?new Date(t.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""} · ${ent.length} entered</p>
-      <p class="note">${ent.map(e=>esc(U3PN(e.player_id))).join(", ")||"No entries yet."}</p>
-      ${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
+      <p class="note">${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id);return esc(U3PN(e.player_id))+(p&&!p.user_id?" (not signed in yet)":"")}).join(", ")||"No entries yet."}</p>
+      <p>4 groups, everyone plays everyone in their group, first to 2, 14:00 to 16:00. Top 2 go through. Quarters and semis first to 3, final first to 4. Played online on 11 Darts, each on your own phone with video.</p>
+      <p class="note"><b>To be in the draw you must open the join link and pick your name before 14:00.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}</div></div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
     const ans=id=>(U3SG.find(x=>x.player_id===id)||{}).answer,ppl=U3P.filter(p=>p.status!=="Withdrawn"||ans(p.id));
     const grp=(t,l)=>`<h3 style="margin:12px 0 4px">${t} (${l.length})</h3>${l.length?l.map(p=>`<div style="padding:4px 0">${esc(p.name)} <span class="note">${p.user_id?"· signed in":"· not signed in yet"}</span></div>`).join(""):"<p class='note'>Nobody.</p>"}`;
@@ -3639,6 +3641,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
   o.querySelectorAll("[data-urn]").forEach(b=>b.onclick=()=>{const x=$("urnBox"+b.dataset.urn);x.hidden=!x.hidden});
   o.querySelectorAll("[data-urnsave]").forEach(b=>b.onclick=()=>busy(async()=>{const id=b.dataset.urnsave;const {error}=await db.rpc("v3_unit_admin_rename",{p_player:+id,p_name:$("urnIn"+id).value});if(error)throw error;toast11("Name changed.");await unitLoad();renderUnit()}));
   const nd=$("uNudge");if(nd)nd.onclick=()=>busy(async()=>{const {data,error}=await db.rpc("v3_unit_admin_nudge",{p_unit:U3.id});if(error)throw error;$("uNudgeOut").textContent=`Reminder sent to ${data.sent}.`+(data.not_signed_in?` ${data.not_signed_in} haven't signed in yet, so message them on Discord or Signal.`:"")});
+  o.querySelectorAll("[data-utview]").forEach(b=>b.onclick=()=>show("tourn:"+b.dataset.utview));
   o.querySelectorAll("[data-ucup]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_cup_enter",{p_t:+b.dataset.ucup,p_in:b.dataset.in==="1"});if(error)throw error;await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-uca]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_claim",{p_player:+b.dataset.uca,p_ok:b.dataset.ok==="1"});if(error)throw error;await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-uad]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_result",{p_id:+b.dataset.uad,p_action:b.dataset.a});if(error)throw error;await unitLoad();renderUnit()}));
