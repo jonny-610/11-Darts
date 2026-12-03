@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-TGtcHlvBSbK3FWhNcGyGao82l8AZ+HWKmFnjUbDpNNM=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-SqL/EZc2KvUnRjqdWOfWOHn3FXyypCbdgQRe027cQ3Y=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3181,7 +3181,7 @@ function omGo(k){const back=k==="x";omClose();if(back){const mb=$("omBtn");if(mb
   show(k)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("omOn"))omGo("x")});
 {const hin=document.querySelector(".hin");if(hin&&!$("omBtn")){const b=document.createElement("button");b.id="omBtn";b.type="button";b.className="omMenu";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded","false");
-  b.innerHTML=OM_SVG.menu+"<span>Menu</span>";b.onclick=omOpen;hin.insertBefore(b,hin.firstChild)}}
+  b.innerHTML=OM_SVG.menu+"<span>Menu</span>";b.onclick=()=>omOpen();hin.insertBefore(b,hin.firstChild)}}
 // the new home for players
 function omCup(){const T=typeof TOURNS!=="undefined"?TOURNS:[];const now=Date.now()-3*3600e3;
   return T.filter(t=>!["finished","done","cancelled","void"].includes(t.status)&&(!t.starts_at||new Date(t.starts_at).getTime()>now)).sort((a,b)=>new Date(a.starts_at||0)-new Date(b.starts_at||0))[0]||null}
@@ -3537,7 +3537,7 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   U3SEA=(await db.from("unit_seasons").select("*").eq("unit_id",U3.id).order("start_date")).data||[];
   U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
 const _uLoad=load;load=async function(){const uv=CUR==="unit";const r=await _uLoad.apply(this,arguments);try{await unitLoad()}catch(e){console.warn(e)}
-  if(U3&&(uv||(!U3L&&CUR==="home"))){U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit()}
+  if(U3&&uv){U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit()}
   else if(!ME){let c=null;try{c=localStorage.getItem("unitCode")}catch(_){}if(c)unitInviteNote()}
   else if(U3&&CUR==="play"){try{playPicker()}catch(_){}}return r};
 const _uRender=render;render=function(){const r=_uRender.apply(this,arguments);if(CUR==="unit")renderUnit();return r};
@@ -3553,7 +3553,7 @@ function unitLeft(me){const live=U3SEA.find(x=>x.status==="live");if(!live||!me|
 const U3PN=id=>{const p=U3P.find(x=>x.id===id);return p?p.name:"?"};
 function unitMe(){return ME?U3P.find(p=>p.user_id===ME.id):null}
 function unitTable(){const rows={};U3P.forEach(p=>rows[p.id]={p,P:0,W:0,D:0,L:0,F:0,A:0,Pts:0,av:[]});
-  U3R.filter(r=>!r.disputed).forEach(r=>{const a=rows[r.pa],b=rows[r.pb];if(!a||!b)return;a.P++;b.P++;a.F+=r.legs_a;a.A+=r.legs_b;b.F+=r.legs_b;b.A+=r.legs_a;
+  U3R.filter(r=>!r.disputed&&!r.voided).forEach(r=>{const a=rows[r.pa],b=rows[r.pb];if(!a||!b)return;a.P++;b.P++;a.F+=r.legs_a;a.A+=r.legs_b;b.F+=r.legs_b;b.A+=r.legs_a;
     if(r.legs_a>r.legs_b){a.W++;a.Pts+=3;b.L++}else if(r.legs_b>r.legs_a){b.W++;b.Pts+=3;a.L++}else{a.D++;b.D++;a.Pts++;b.Pts++}
     const ta=r.stats_a&&+r.stats_a.tda,tb=r.stats_b&&+r.stats_b.tda;if(ta)a.av.push(ta);if(tb)b.av.push(tb)});
   return Object.values(rows)}
@@ -3791,6 +3791,30 @@ omOpen=function(){let w=$("omWrap");if(!w){w=document.createElement("div");w.id=
   w.hidden=false;document.body.classList.add("omOn");w.querySelectorAll("[data-om]").forEach(b=>b.onclick=()=>omGo(b.dataset.om));
   const mb=$("omBtn");if(mb)mb.setAttribute("aria-expanded","true");setTimeout(()=>{const f=w.querySelector(".omClose");if(f)f.focus()},30)};
 {const _g=omGo;omGo=function(k){if(k==="settings"){omClose();show("settings");return}if(k==="how"&&typeof openHow==="function"){omClose();openHow();return}if(k==="signin"){omClose();show("home");return}return _g.apply(this,arguments)}}
+
+// ===================== 44 Home: private league box (table position, matches left, quick buttons). The site always opens on Home. =====================
+function unitHomeCard(){const hm=$("v-home");if(!hm||CUR!=="home"||!ME||!U3){const x=$("uHome");if(x&&!U3)x.remove();return}
+  let c=$("uHome");const oh=$("ocheHome");
+  if(!c){c=document.createElement("div");c.className="card";c.id="uHome"}
+  if(oh&&oh.parentElement===hm&&!oh.hidden){if(oh.nextSibling!==c)oh.after(c)}else if(hm.firstChild!==c)hm.prepend(c);
+  const me=U3P.find(p=>p.user_id===ME.id);let h=`<h2 style="display:flex;align-items:center;gap:8px">${sic("lock",22)} ${esc(U3.name)}</h2>`;
+  if(!me){h+=`<p>Pick your name in the league to see your table and matches.</p><button class="btn primary" data-uh="table" style="width:100%;min-height:52px">Open the league</button>`;c.innerHTML=h;c.querySelectorAll("[data-uh]").forEach(b=>b.onclick=()=>{U3TAB=b.dataset.uh;show("unit")});return}
+  const t=unitTable().filter(x=>x.p.status==="Active"||x.P);const grp=me.division!=null&&t.some(x=>x.p.division!=null)?t.filter(x=>x.p.division===me.division):t;
+  grp.sort((a,b)=>b.Pts-a.Pts||(b.F-b.A)-(a.F-a.A)||b.F-a.F);const pos=grp.findIndex(x=>x.p.id===me.id)+1,mr=grp[pos-1];
+  const lf=unitLeft(me),todo=lf?lf.rows.filter(x=>x.left):[],nLeft=todo.reduce((a,x)=>a+x.left,0);
+  const toConf=U3R.filter(r=>!r.confirmed_at&&!r.disputed&&!r.voided&&(r.pa===me.id||r.pb===me.id)&&r.submitted_by!==me.id).length;
+  const cup=U3T.find(x=>x.status==="open"&&x.starts_at&&new Date(x.starts_at)>new Date());
+  h+=`${toConf?`<p style="background:#E8C25A;color:#0F3D2E;padding:10px 14px;border-radius:12px;font-weight:700">📝 ${toConf} result${toConf>1?"s":""} waiting for you to confirm</p>`:""}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+      <div style="flex:1;min-width:120px;background:var(--sunk);border-radius:14px;padding:12px 14px"><div class="note">${me.division!=null&&grp!==t?"Division "+me.division:"Table"}</div><b style="font-size:28px">${pos?pos+(["th","st","nd","rd"][(pos%100>10&&pos%100<14)?0:(pos%10<4?pos%10:0)]):"–"}</b><div class="note">${mr?mr.Pts+" pts · played "+mr.P:""}</div></div>
+      <div style="flex:1;min-width:120px;background:var(--sunk);border-radius:14px;padding:12px 14px"><div class="note">Matches left</div><b style="font-size:28px">${lf?nLeft:"–"}</b><div class="note">${lf?"by "+lf.end.toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""}</div></div></div>
+    ${todo.length?`<p class="note" style="margin:6px 0">Still to play: ${todo.slice(0,4).map(x=>esc(x.p.name)+(x.left>1?" ×2":"")).join(", ")}${todo.length>4?` and ${todo.length-4} more`:""}</p>`:""}
+    ${grp.length?`<div class="tw"><table><tr><th>#</th><th>Player</th><th>P</th><th>Pts</th></tr>${grp.slice(0,5).map((x,i)=>`<tr${x.p.id===me.id?' style="font-weight:700"':""}><td>${i+1}</td><td>${esc(x.p.name)}</td><td>${x.P}</td><td><b>${x.Pts}</b></td></tr>`).join("")}${pos>5?`<tr style="font-weight:700"><td>${pos}</td><td>${esc(me.name)}</td><td>${mr.P}</td><td><b>${mr.Pts}</b></td></tr>`:""}</table></div>`:""}
+    ${cup?`<p class="note" style="margin:8px 0 0">🏆 ${esc(cup.name)}: ${new Date(cup.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</p>`:""}
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" data-uh="enter" style="flex:1;min-height:52px">Play now</button><button class="btn" data-uh="${toConf?"results":"table"}" style="flex:1;min-height:52px">${toConf?"Confirm results":"Full table"}</button></div>`;
+  c.innerHTML=h;c.querySelectorAll("[data-uh]").forEach(b=>b.onclick=()=>{U3TAB=b.dataset.uh;show("unit");window.scrollTo(0,0)})}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{unitHomeCard()}catch(e){console.warn(e)}return r}}
+{const _l=load;load=async function(){const r=await _l.apply(this,arguments);try{if(CUR==="home")unitHomeCard()}catch(_){}return r}}
 
 load();
 </script>
