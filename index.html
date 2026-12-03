@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-6g9XRy/eb25wZsBbC0ql+wLCrBBBLity2u28ow0epo0=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-TGtcHlvBSbK3FWhNcGyGao82l8AZ+HWKmFnjUbDpNNM=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -382,7 +382,7 @@ const isMemberData=()=>!!(STATE&&["placement","active"].includes(STATE.profile.s
 const pl=n=>n+(n===1?" player":" players");
 const isMember=()=>!!(STATE&&["placement","active"].includes(STATE.profile.status));
 
-function show(v){if(!isMember()&&!["home","profile","unit"].includes(v))v="home";if(v!=="scorer")stopPoll();CUR=v;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
+function show(v){if(!isMember()&&!["home","profile","unit","settings"].includes(v))v="home";if(v!=="scorer")stopPoll();CUR=v;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v||(v==="division"&&b.dataset.v==="tables")||(v==="scorer"&&b.dataset.v==="play")||(v==="profile"&&PROF!==(ME&&ME.id)&&b.dataset.v==="home")||(v==="profile"&&ME&&PROF===ME.id&&b.dataset.v==="me"))));
   window.scrollTo(0,0);render()}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -392,7 +392,7 @@ async function load(){const seq=++LOADSEQ;
   const {data:{session}}=await db.auth.getSession();ME=session?session.user:null;
   // all first-load questions go to the database at the same time (much quicker on a phone signal)
   const [js,p,d,se,lm]=await Promise.all([ME?db.rpc("v2_my_join_state"):Promise.resolve({error:true}),
-    db.from("profiles").select("id,display_name,country,claimed_avg,status,role,founder,founder_no,app_name,app_link,discord_name,challenge_opt_out,joined_at,division_id,avatar_path,caller_name,seated,emblem,helper_scoring,last_seen,pen_quota,pen_king,camera_ok_at,play_asked_at"),db.from("divisions").select("id,tier,name,league_id,max_players,leagues(name,is_placement)").order("tier"),
+    db.from("profiles").select("id,display_name,country,claimed_avg,status,role,founder,founder_no,app_name,app_link,discord_name,challenge_opt_out,joined_at,division_id,avatar_path,caller_name,seated,emblem,helper_scoring,last_seen,hide_online,pen_quota,pen_king,camera_ok_at,play_asked_at"),db.from("divisions").select("id,tier,name,league_id,max_players,leagues(name,is_placement)").order("tier"),
     db.from("seasons").select("*").order("start_date"),
     db.from("matches").select("id,kind,season_id,division_id,week,player_a,player_b,first_to,legs_a,legs_b,stats_a,stats_b,coach_me,status,submitted_by,submitted_at,confirmed_at,due_at,released_at,created_at,proofs,archived,contact_a,contact_b,extended,start_score,cancel_a,cancel_b,tournament_id,stage,grp,timeout_by,review_state,review_at,safety_state,noshow_by,fmt,set_legs,agreed_at,agreed_by,agreed_ok,time_reminded,time_nudged").in("status",["confirmed","submitted","scheduled","disputed","forfeit"]).order("created_at")]);
   if(seq!==LOADSEQ)return; // a newer refresh has started; ignore this older answer
@@ -1033,7 +1033,7 @@ function callLast(){if(!SC)return;const st=SC.st;
   let t=last.bust?"no score":last.co?(st.done?"game shot, and the match!":"game shot, and the leg!"):(last.s===180?"one hundred and eighty!":words(last.s));if(SANTA){if(last.bust)t="Bust! Straight on the naughty list.";else if(last.s===180)t="Ho ho ho! One hundred and eighty!";else if(last.co)t+=" That's one for the nice list!"}
   const tk=last.bust?"no_score":last.co?(st.done?"game_shot_match":"game_shot_leg"):(last.s>0?String(last.s):"no_score");
   const cur=st.legs[st.legs.length-1],nx=turnOf(cur);let req=null;if(!st.done&&nx&&!last.co){const r=legRem(cur,nx);if(r<=170&&!BOGEY.includes(r)){const nm=callName(nx==="A"?SC.m.player_a:SC.m.player_b);req={p:[{t:nm},{k:"you_require",t:"you require"},{k:String(r),t:words(r)}],c:nm+", you require "+words(r)}}}
-  clearTimeout(window.REQ_T);{const my=CALLER?VTOK+1:VTOK;vSay([{k:tk,t}],t).then(()=>{if(req&&VTOK===my)window.REQ_T=setTimeout(()=>{if(VTOK===my)vSay(req.p,req.c)},2000)})}if(SC.mode==="online"&&last.p&&last.p!==SC.side&&!st.done)buzzTurn()}
+  clearTimeout(window.REQ_T);{const my=CALLER?VTOK+1:VTOK;vSay([{k:tk,t}],t).then(()=>{if(req&&VTOK===my&&prefGet("req","1")!=="0")window.REQ_T=setTimeout(()=>{if(VTOK===my)vSay(req.p,req.c)},(+prefGet("gap","2")||0)*1000)})}if(SC.mode==="online"&&last.p&&last.p!==SC.side&&!st.done)buzzTurn()}
 
 // ---------- hook into the scorer ----------
 const _openScorerV=openScorer;
@@ -1937,11 +1937,11 @@ const _renderStaffTopT=renderStaffTop;renderStaffTop=async function(){await _ren
   c.querySelectorAll("[data-trv]").forEach(b=>b.onclick=async()=>{const {error}=await db.rpc("v2_tourn_review",{p_id:+b.dataset.trv,p_ok:b.dataset.ok==="1"});if(error)$("tNErr").textContent=error.message;else load()})};
 
 // ===================== online dots + admin edit of match stats =====================
-function odot2(id){const p=PLAYERS.find(x=>x.id===id);if(!p||!ME||id==="guest"||id==="bot")return "";const on=p.last_seen&&Date.now()-new Date(p.last_seen).getTime()<5*60e3;
+function odot2(id){const p=PLAYERS.find(x=>x.id===id);if(!p||!ME||id==="guest"||id==="bot")return "";if(p.hide_online&&id!==ME.id)return "";const on=p.last_seen&&Date.now()-new Date(p.last_seen).getTime()<5*60e3;
   return `<span class="odot ${on?"on":"off"}" title="${on?"Online now":"Not active"+(p.last_seen?" · last seen "+new Date(p.last_seen).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"")}" aria-label="${on?"Online":"Not active"}"></span>`}
 window.__odot2=odot2;
-async function seen2(){if(document.visibilityState!=="visible"||!ME||!isMember())return;try{await db.rpc("v2_seen");const {data}=await db.from("profiles").select("id,last_seen").in("status",["placement","active"]);
-  if(data){data.forEach(r=>{const p=PLAYERS.find(x=>x.id===r.id);if(p)p.last_seen=r.last_seen});if(CUR!=="scorer")render()}}catch(_){}}
+async function seen2(){if(document.visibilityState!=="visible"||!ME||!isMember())return;try{await db.rpc("v2_seen");const {data}=await db.from("profiles").select("id,last_seen,hide_online").in("status",["placement","active"]);
+  if(data){data.forEach(r=>{const p=PLAYERS.find(x=>x.id===r.id);if(p){p.last_seen=r.last_seen;p.hide_online=r.hide_online}});if(CUR!=="scorer")render()}}catch(_){}}
 setTimeout(seen2,4000);setInterval(seen2,120000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")seen2()});
 
 const EDK=[["tda","3-dart avg",1],["f9","First 9 avg",1],["b180","180s"],["b160","160+"],["b140","140+"],["b120","120+"],["b100","100+"],["co","Checkouts hit"],["dbl","Darts at double"],["hf","Highest checkout"],["hs","Highest score"],["bl","Best leg (darts)"]];
@@ -3016,7 +3016,7 @@ async function loadFriends(){if(!ME)return;const r=await db.from("friends").sele
 const frRow=id=>FRIENDS.find(f=>(f.user_id===ME.id&&f.friend_id===id)||(f.user_id===id&&f.friend_id===ME.id));
 function frState(id){if(!ME)return null;const f=frRow(id);if(!f||["declined","removed"].includes(f.status))return "none";if(f.status==="accepted")return "friends";return f.user_id===ME.id?"sent":"asked"}
 async function frAct(fn,args,errEl){const {error}=await db.rpc(fn,args);if(error){if(errEl)errEl.textContent=error.message;return false}await loadFriends();if(CUR==="training")renderTraining();if(CUR==="profile")renderProfile();return true}
-function frOnline(id){const p=PLAYERS.find(x=>x.id===id);return p&&p.last_seen&&Date.now()-new Date(p.last_seen).getTime()<5*60e3}
+function frOnline(id){const p=PLAYERS.find(x=>x.id===id);return p&&!p.hide_online&&p.last_seen&&Date.now()-new Date(p.last_seen).getTime()<5*60e3}
 function friendsCard(){const soc=$("trSocial");let c=$("friendsCard");if(!c){c=document.createElement("div");c.id="friendsCard";c.className="card";soc.prepend(c)}
   const other=f=>f.user_id===ME.id?f.friend_id:f.user_id;
   const fr=FRIENDS.filter(f=>f.status==="accepted").map(other).filter(id=>PLAYERS.some(p=>p.id===id)).sort((a,b)=>(frOnline(b)-frOnline(a))||PN(a).localeCompare(PN(b)));
@@ -3687,6 +3687,110 @@ function playPicker(){const out=$("playOut");if(!out||!ME||!U3||$("pickCard"))re
   c.innerHTML=`<h2>▶ Play now</h2><label class="f">Which league?<select id="pickSel"><option value="pub">11 Darts league: your matches below</option><option value="unit">🔒 ${esc(U3.name)}: play a match</option></select></label><button class="btn primary" id="pickGo" style="width:100%;min-height:52px">Go</button>`;
   out.prepend(c);$("pickGo").onclick=()=>{if($("pickSel").value==="unit"){U3TAB="enter";show("unit");renderUnit();window.scrollTo(0,0)}else{const y=[...out.querySelectorAll(":scope > .card > h2")].find(h=>/^Your matches/i.test(h.textContent));if(y){y.parentElement.classList.remove("ddclosed");y.scrollIntoView({behavior:"smooth"})}}}}
 {const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);try{playPicker()}catch(e){console.warn(e)}return r}}
+
+// ===================== 42 Settings page (one place for notifications, caller, privacy, look, help) =====================
+function prefGet(k,d){try{const v=localStorage.getItem("11d-"+k);return v===null?d:v}catch(_){return d}}
+function prefSet(k,v){try{localStorage.setItem("11d-"+k,v)}catch(_){}}
+const SI={bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',spk:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',hand:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',cup:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a4 4 0 0 1-3 4M7 5H4v2a4 4 0 0 0 3 4"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',chart:'<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'};
+const sic=(n,sz=22)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[n]||SI.doc}</svg>`;
+{const st=document.createElement("style");st.textContent=`
+.setBox{background:var(--surface);border:1px solid var(--line);border-radius:22px;margin:0 0 16px;overflow:hidden}
+.setBox>h3{margin:0;padding:16px 18px 10px;font-size:14px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.setRow{box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line);min-height:64px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.setRow .ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--sunk);display:grid;place-items:center;color:var(--ink)}
+.setRow .tx{flex:1;min-width:0}.setRow .tx b{display:block;font-size:18px;line-height:1.2}.setRow .tx span{display:block;font-size:15px;color:var(--muted);line-height:1.35;margin-top:2px}
+.setRow .chev{flex:0 0 auto;color:var(--muted);font-size:22px}
+.sw{position:relative;display:block;flex:0 0 58px;width:58px;height:34px;margin:0 0 0 auto;padding:0}.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:34px;background:var(--line);transition:background .15s}.sw i::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--ok,#2E9E5B)}.sw input:checked+i::after{transform:translateX(24px)}.sw input:focus-visible+i{outline:3px solid var(--gold,#E8C25A);outline-offset:2px}
+.setChips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 16px}
+`;document.head.appendChild(st)}
+const NGROUPS=[["matches","Match reminders","New match, match time set or changed, cancelled or moved"],["results","Results to confirm","Your opponent sent a score. If you don't answer within 48 hours it's accepted"],["challenges","Challenges and friendlies","Someone wants a game, or answered yours"],["cups","Cups and tournaments","Friday Cup and other Cups about to start"],["league","League news","Private league reminders and sign-ups"]];
+let SETP=null;
+async function renderSettings(){let v=$("v-settings");if(!v){v=document.createElement("section");v.id="v-settings";v.className="view";v.hidden=true;const ref=document.querySelector("section.view");ref.parentElement.insertBefore(v,ref.nextSibling)}
+  if(CUR!=="settings")return;
+  if(ME&&!SETP){const {data}=await db.from("profiles").select("notif_off,hide_online").eq("id",ME.id).maybeSingle();SETP=data||{notif_off:[],hide_online:false};if(CUR!=="settings")return}
+  const sw=(id,on,lab)=>`<label class="sw"><input type="checkbox" role="switch" id="${id}" ${on?"checked":""} aria-label="${esc(lab)}"><i></i></label>`;
+  const row=(ic,t,d,right,attr="")=>`<div class="setRow"${attr}><span class="ic">${sic(ic)}</span><span class="tx"><b>${t}</b>${d?`<span>${d}</span>`:""}</span>${right||""}</div>`;
+  const link=(ic,t,d,key)=>`<button class="setRow" data-sgo="${key}"><span class="ic">${sic(ic)}</span><span class="tx"><b>${t}</b>${d?`<span>${d}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button>`;
+  const mem=isMember(),off=(SETP&&SETP.notif_off)||[];
+  let h=`<h1 style="margin:4px 0 16px">Settings</h1>`;
+  h+=`<div class="setBox"><h3>Account</h3>${ME?`${link("user",esc((STATE&&STATE.profile&&STATE.profile.display_name)||"Your profile"),"Your name, photo, average and calling card","me")}${row("shield","Signed in",esc(ME.email||"With Discord"))}${link("out","Sign out","Sign out of 11 Darts on this phone","out")}`:link("user","Sign in or join","Free. Sign in with Discord or an email code","signin")}</div>`;
+  if(ME)h+=`<div class="setBox"><h3>Notifications</h3>${NGROUPS.map(([k,t,d])=>row("bell",t,d,sw("ng_"+k,!off.includes(k),t))).join("")}
+    ${EMAIL_ON!==null?row("doc","Email me as well","A copy of important notifications by email",sw("ngEmail",EMAIL_ON,"Email me as well")):""}
+    ${row("phone","Phone notifications",'To get them on your lock screen, install 11 Darts as an app (Menu → Install the app) and allow notifications when asked.')}</div>`;
+  h+=`<div class="setBox"><h3>Caller &amp; sound</h3>${row("spk","Caller","Reads out every score",sw("scCaller",CALLER,"Caller"))}
+    ${row("spk","Say \"you require\"","Calls what's left when you're on a finish",sw("scReq",prefGet("req","1")!=="0","Say you require"))}
+    <div class="setRow" style="cursor:default"><span class="ic">${sic("spk")}</span><span class="tx"><b>Pause before "you require"</b><span>Time between the score and the finish call</span></span></div>
+    <div class="setChips">${[["1","1 second"],["2","2 seconds"],["3","3 seconds"]].map(([k,t])=>`<button class="chip" data-gap="${k}" aria-pressed="${prefGet("gap","2")===k}">${t}</button>`).join("")}</div>
+    ${row("doc","Caller captions","Every call in big writing on screen",sw("scCap",A11Y.captions,"Caller captions"))}
+    ${row("phone","Buzz on my turn","Vibrates when it's your throw",sw("scBuzz",A11Y.buzz,"Buzz on my turn"))}</div>`;
+  if(ME&&mem)h+=`<div class="setBox"><h3>Privacy</h3>${row("eye","Show me online",SETP&&SETP.hide_online?"Hidden. Other players don't see your green dot. You can still play and get invites.":"On. Other players see a green dot when you're using 11 Darts.",sw("pvOnline",!(SETP&&SETP.hide_online),"Show me online"))}</div>`;
+  h+=`<div class="setBox"><h3>Look and accessibility</h3><div class="setRow" style="cursor:default"><span class="ic">${sic("sun")}</span><span class="tx"><b>Text size</b></span></div>
+    <div class="setChips">${[["n","Normal"],["l","Large"],["xl","Extra large"]].map(([k,t])=>`<button class="chip" data-size2="${k}" aria-pressed="${A11Y.size===k}">${t}</button>`).join("")}</div>
+    ${[["hc","High contrast","Black, white and yellow. Easier in bright light"],["simple","Simple mode","Just play, results and help"],["hideCards","Hide calling cards","Hides the jokey cards on profiles"],["rm","Less movement","Turns off sliding effects"],["sp","Easier reading","More space between letters and lines"]].map(([k,t,d])=>row("sun",t,d,sw("ax_"+k,!!A11Y[k],t))).join("")}
+    <p class="note" style="padding:0 18px 14px;margin:0">Light or dark follows your phone's own setting.</p></div>`;
+  h+=`<div class="setBox"><h3>Help</h3>${link("help","How 11 Darts works","Joining, playing, results and Cups","how")}${link("chat","Help & support","Ask on our Discord or send feedback","page:support")}${link("flag","Rules","League, Cups and fair play","page:rules")}${link("eye","Accessibility","What we do to make 11 Darts easy to use","page:accessibility")}${link("doc","Terms & privacy","What we keep and why","page:legal")}</div>`;
+  h+=`<div class="setBox"><h3>About</h3><p style="padding:0 18px 16px;margin:0">11 Darts is free: no adverts and nothing to buy. It's run by Jon Crossley for darts players. Donations help pay for the running costs.</p></div>`;
+  v.innerHTML=h;
+  v.querySelectorAll("[data-sgo]").forEach(b=>b.onclick=()=>{const k=b.dataset.sgo;if(k==="signin"){show("home");return}omGo(k)});
+  NGROUPS.forEach(([k])=>{const c=$("ng_"+k);if(c)c.onchange=()=>setSave()});
+  const em=$("ngEmail");if(em)em.onchange=async()=>{const {error}=await db.rpc("v2_set_email_notes",{p_on:em.checked});if(error){em.checked=!em.checked;toast11(error.message)}else{EMAIL_ON=em.checked;toast11("Saved.")}};
+  const pv=$("pvOnline");if(pv)pv.onchange=()=>setSave();
+  $("scCaller").onchange=e=>{CALLER=e.target.checked;prefSet("caller",CALLER?"1":"0");toast11(CALLER?"Caller on.":"Caller off.")};
+  $("scReq").onchange=e=>{prefSet("req",e.target.checked?"1":"0");toast11("Saved.")};
+  v.querySelectorAll("[data-gap]").forEach(b=>b.onclick=()=>{prefSet("gap",b.dataset.gap);v.querySelectorAll("[data-gap]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  $("scCap").onchange=e=>{A11Y.captions=e.target.checked;a11ySave()};$("scBuzz").onchange=e=>{A11Y.buzz=e.target.checked;a11ySave()};
+  v.querySelectorAll("[data-size2]").forEach(b=>b.onclick=()=>{A11Y.size=b.dataset.size2;a11ySave();v.querySelectorAll("[data-size2]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  ["hc","simple","hideCards","rm","sp"].forEach(k=>{const c=$("ax_"+k);if(c)c.onchange=()=>{A11Y[k]=c.checked;a11ySave()}})}
+async function setSave(){const off=NGROUPS.map(([k])=>k).filter(k=>{const c=$("ng_"+k);return c&&!c.checked});const pv=$("pvOnline");const hide=pv?!pv.checked:!!(SETP&&SETP.hide_online);
+  const {error}=await db.rpc("v2_set_prefs",{p_notif_off:off,p_hide_online:hide});if(error){toast11(error.message);return}SETP={notif_off:off,hide_online:hide};toast11("Saved.");renderSettings()}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{renderSettings()}catch(e){console.warn(e)}return r}}
+renderSettings();
+
+// ===================== 43 Menu: grouped like an app (profile on top, Play / My leagues / Community / Me) =====================
+const OM_SEC=[["PLAY",{home:["home","Home"],play:["play","Play now"],friendlies:["hand","Friendlies"],training:["target","Training and The Punisher"],tourn:["cup","Cups and tournaments"]}],
+  ["MY LEAGUES",{tables:["table","11 Darts league"],unit:["lock",null]}],
+  ["COMMUNITY",{friends:["hand","Friends and players"],discord:["chat","Our Discord"],share:["share","Invite a mate"]}],
+  ["ME",{progress:["chart","My stats"],notes:["bell","Notifications"],settings:["gear","Settings"],staff:["shield",null],how:["help","How it works"],help:["help","Help"],appcheck:["phone",null],report:["flag",null],"page:rules":["flag","Rules"],"page:support":["chat","Help and support"],"page:legal":["doc","Terms and privacy"],"page:accessibility":["eye","Accessibility"],signin:["user","Sign in or join"],out:["out","Sign out"]}]];
+{const st=document.createElement("style");st.textContent=`
+.omPanel.om2{padding:calc(10px + env(safe-area-inset-top,0px)) 0 18px}
+.om2 .omTop2{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 10px}
+.om2 .omBrand{font:700 22px/1 var(--display);letter-spacing:.08em}
+.om2 .omMe{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:#17573F;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.om2 .omAv{flex:0 0 54px;height:54px;border-radius:50%;background:#0B2A20;display:grid;place-items:center;font:700 20px var(--display);overflow:hidden}.om2 .omAv img{width:100%;height:100%;object-fit:cover}
+.om2 .omMe b{display:block;font-size:20px}.om2 .omMe span{font-size:15px;color:#BFD8CB}
+.om2 .omSec{padding:14px 16px 2px;font-size:13px;letter-spacing:.18em;color:#9CC0AE;font-weight:700}
+.om2 .omI{display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:0 16px;border:0;background:none;color:#F5EFE0;font:500 18px/1.2 var(--body);text-align:left;cursor:pointer}
+.om2 .omI.cur{background:rgba(232,194,90,.14);color:#E8C25A;font-weight:700;box-shadow:inset 4px 0 0 #E8C25A}
+.om2 .omI small{margin-left:auto;font-size:13px;color:#BFD8CB;font-weight:600}
+`;document.head.appendChild(st)}
+omOpen=function(){let w=$("omWrap");if(!w){w=document.createElement("div");w.id="omWrap";w.className="om";document.body.appendChild(w)}
+  const it=omItems(),p=STATE&&STATE.profile,nm=p&&p.display_name?p.display_name:null,nb=$("nBell"),nn=nb&&!nb.hidden?(nb.textContent.match(/\d+/)||[""])[0]:"";
+  const all=[...(it.play||[]),...it.you].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
+  if(!all.some(x=>x[0]==="settings"))all.push(["settings","Settings"]);
+  const keyOf=k=>k.startsWith("tourn:")?"tourn":k;const used=new Set();
+  if(ME)used.add("me");const ord=(map,k)=>{const i=Object.keys(map).indexOf(keyOf(k));return i<0?50:i};
+  const secs=OM_SEC.map(([h,map])=>{const rows=all.filter(([k])=>map[keyOf(k)]&&!used.has(k)).map(x=>{used.add(x[0]);return x}).sort((x,y)=>ord(map,x[0])-ord(map,y[0]));return [h,map,rows]});
+  const rest=all.filter(([k])=>!used.has(k));if(rest.length){const me=secs[3][2],oi=me.findIndex(x=>x[0]==="out");me.splice(oi<0?me.length:oi,0,...rest)}
+  const init=(nm||"11").split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  const av=p&&p.avatar_path?`<img src="${db.storage.from("avatars").getPublicUrl(p.avatar_path).data.publicUrl}" alt="">`:esc(init);
+  const btn=([k,l],map)=>{const [ic,lab]=map[keyOf(k)]||["doc",null];const label=(lab||l).replace(/^🔒\s*/,"");const note=k==="notes"&&nn?`<small>${nn} new</small>`:k==="staff"?"<small>staff</small>":"";
+    return `<button class="omI${omIsCur(k)?" cur":""}" data-om="${k}"${omIsCur(k)?' aria-current="page"':""}>${sic(ic)}<span>${esc(label)}</span>${note}</button>`};
+  w.innerHTML=`<div class="omPanel om2" role="dialog" aria-modal="true" aria-label="Menu"><div class="omTop2"><span class="omBrand">11 DARTS</span><button class="omClose" data-om="x">${OM_SVG.close}Close</button></div>
+    ${ME?`<button class="omMe" data-om="me"><span class="omAv">${av}</span><span style="flex:1"><b>${esc(nm||"Your profile")}</b><span>${nm?"View your profile":"Finish joining"}</span></span><span aria-hidden="true" style="font-size:26px;color:#E8C25A">›</span></button>`:""}
+    ${secs.filter(x=>x[2].length).map(([h,map,rows])=>`<div class="omSec">${h}</div>${rows.map(r=>btn(r,map)).join("")}`).join("")}
+  </div><button class="omShade" data-om="x" aria-label="Close menu"></button>`;
+  w.hidden=false;document.body.classList.add("omOn");w.querySelectorAll("[data-om]").forEach(b=>b.onclick=()=>omGo(b.dataset.om));
+  const mb=$("omBtn");if(mb)mb.setAttribute("aria-expanded","true");setTimeout(()=>{const f=w.querySelector(".omClose");if(f)f.focus()},30)};
+{const _g=omGo;omGo=function(k){if(k==="settings"){omClose();show("settings");return}if(k==="how"&&typeof openHow==="function"){omClose();openHow();return}if(k==="signin"){omClose();show("home");return}return _g.apply(this,arguments)}}
 
 load();
 </script>
