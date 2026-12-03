@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-+1nyXE2EF7o5DQgBHUE//0/P8OlV2bfIRoEj/6XL/Do=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-1rrNKhuHWA1lNlcHTjpcbL1XwOqzQYjY68ewbehUALE=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3518,7 +3518,7 @@ function dblState(log,n){let i=0,u=0;const res=[];for(const h of log){u++;if(h){
 
 // ===================== 38 Private unit leagues (2 Dec) =====================
 // Join with 11darts.com/?unit=CODE. Members only: unit name, players and results are hidden from everyone else.
-let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[];
+let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[],U3PF=[],U3OCR=null;
 try{const q=new URLSearchParams(location.search).get("unit");if(q){localStorage.setItem("unitCode",q);history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
 {const sec=document.createElement("section");sec.id="v-unit";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="unitOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
 async function unitLoad(){U3S=[];U3=null;if(!ME)return;
@@ -3533,11 +3533,13 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
     db.from("unit_tournaments").select("*").eq("unit_id",U3.id).order("starts_at")]);
   U3P=pl.data||[];U3R=rs.data||[];U3T=ts.data||[];
   U3E=U3T.length?((await db.from("unit_t_entries").select("*").in("tournament_id",U3T.map(t=>t.id))).data||[]):[];
+  U3PF=((await db.from("unit_proofs").select("result_id")).data||[]).map(x=>x.result_id);
   U3SEA=(await db.from("unit_seasons").select("*").eq("unit_id",U3.id).order("start_date")).data||[];
   U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
 const _uLoad=load;load=async function(){const uv=CUR==="unit";const r=await _uLoad.apply(this,arguments);try{await unitLoad()}catch(e){console.warn(e)}
   if(U3&&(uv||(!U3L&&CUR==="home"))){U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit()}
-  else if(!ME){let c=null;try{c=localStorage.getItem("unitCode")}catch(_){}if(c)unitInviteNote()}return r};
+  else if(!ME){let c=null;try{c=localStorage.getItem("unitCode")}catch(_){}if(c)unitInviteNote()}
+  else if(U3&&CUR==="play"){try{playPicker()}catch(_){}}return r};
 const _uRender=render;render=function(){const r=_uRender.apply(this,arguments);if(CUR==="unit")renderUnit();return r};
 function unitInviteNote(){const h=$("v-home");if(!h||$("unitInv"))return;const d=document.createElement("div");d.id="unitInv";d.className="card";
   d.innerHTML=`<h2>You've been invited to a private league</h2><p>Sign in below (Discord is quickest) and you'll go straight into it.</p>`;h.prepend(d)}
@@ -3578,13 +3580,18 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       ${r.map((x,i)=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td>${i+1}</td><td style="text-align:left">${esc(x.p.name)}${x.p.status!=="Active"?' <span class="note">('+esc(x.p.status.toLowerCase())+')</span>':""}</td><td>${x.P}</td><td>${x.W}</td><td>${x.D}</td><td>${x.L}</td><td>${x.F-x.A>0?"+":""}${x.F-x.A}</td><td>${x.av.length?(x.av.reduce((s,v)=>s+v,0)/x.av.length).toFixed(1):"–"}</td><td><b>${x.Pts}</b></td></tr>`).join("")}</table></div>`,!me||me.division===dv||me.division==null)}).join("")}
   else if(U3TAB==="results"){body+=`<div class="card"><h2>Results</h2>${U3R.length?U3R.map(r=>{const mine=me&&(r.pa===me.id||r.pb===me.id),toMe=mine&&!r.confirmed_at&&!r.disputed&&r.submitted_by!==me.id;
       return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(U3PN(r.pa))}</b> ${r.legs_a}–${r.legs_b} <b>${esc(U3PN(r.pb))}</b><div class="note">${r.match_date||""} · ${r.disputed?"⚠ Disputed":r.confirmed_at?"✓ Confirmed":"Waiting for the other player to confirm"}</div>
-      ${toMe?`<div class="row" style="margin-top:6px"><button class="btn primary" data-uok="${r.id}">Confirm</button><button class="btn" data-uno="${r.id}">That's wrong</button></div>`:""}</div>`}).join(""):"<p>No results yet.</p>"}</div>`}
+      ${U3PF.includes(r.id)?`<button class="btn" data-upf="${r.id}" style="margin-top:6px">📷 See the screenshot</button><div id="upfBox${r.id}"></div>`:""}${toMe?`<div class="row" style="margin-top:6px"><button class="btn primary" data-uok="${r.id}">Confirm</button><button class="btn" data-uno="${r.id}">That's wrong</button></div>`:""}</div>`}).join(""):"<p>No results yet.</p>"}</div>`}
   else if(U3TAB==="enter"&&me&&me.status!=="Active"){body+=`<div class="card"><h2>Enter a result</h2><p>You're in the holding pen. Jon will add you to the league, then you can enter results.</p></div>`}
-  else if(U3TAB==="enter"){body+=me?`<div class="card"><h2>Enter a result</h2><p class="note">First to 5 legs. 4-4 is a draw. Your opponent confirms it.</p>
+  else if(U3TAB==="enter"){const lfp=unitLeft(me),canPlay=U3P.filter(p=>me&&p.id!==me.id&&p.status==="Active"&&(!lfp||lfp.rows.some(x=>x.p.id===p.id&&x.left>0)));
+    if(me)body+=`<div class="card"><h2>🎯 Play now</h2><p class="note">Score your match here on 11 Darts, on one phone. When it's finished the result goes straight into ${esc(U3.name)} for your opponent to confirm. First to 5, 4-4 is a draw.</p>
+      <label class="f">Opponent<select id="uPlayOpp"><option value="">Choose…</option>${canPlay.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></label>
+      <p class="err" id="uPlayErr"></p><button class="btn primary" id="uPlayGo" style="width:100%;min-height:52px">Score on this phone</button></div>`;
+    body+=me?`<div class="card"><h2>Played somewhere else? Enter the result</h2><p class="note">First to 5 legs. 4-4 is a draw. Your opponent confirms it.</p>
       <label class="f">Opponent<select id="uOpp"><option value="">Choose…</option>${U3P.filter(p=>p.id!==me.id&&p.status==="Active").map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></label>
       <div class="row" style="gap:10px"><label class="f">Your legs<input id="uMe" type="number" inputmode="numeric" min="0" max="5"></label><label class="f">Their legs<input id="uOp" type="number" inputmode="numeric" min="0" max="5"></label></div>
       <div class="row" style="gap:10px"><label class="f">Your 3-dart avg (optional)<input id="uMeA" type="number" step="0.01" inputmode="decimal"></label><label class="f">Their 3-dart avg (optional)<input id="uOpA" type="number" step="0.01" inputmode="decimal"></label></div>
       <label class="f">Date played<input id="uDt" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+      <label class="f">Screenshot from DartCounter or another app (optional). The numbers fill in by themselves; check them. Your opponent sees it until they confirm, then it's deleted.<input id="uPic" type="file" accept="image/*"></label>
       <p class="err" id="uErr"></p><button class="btn primary" id="uSend" style="width:100%;min-height:52px">Send result</button></div>`:`<div class="card"><p>Pick your name first (above).</p></div>`}
   else if(U3TAB==="cup"){body+=U3T.length?U3T.map(t=>{const ent=U3E.filter(e=>e.tournament_id===t.id),inn=me&&ent.some(e=>e.player_id===me.id);
       return `<div class="card"><h2>🏆 ${esc(t.name)}</h2><p>${t.starts_at?new Date(t.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""} · ${ent.length} entered</p>
@@ -3615,10 +3622,18 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
   const nw=$("uNew");if(nw)nw.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_new_player",{p_unit:U3.id});if(error)throw error;await unitLoad();renderUnit()});
   o.querySelectorAll("[data-uok],[data-uno]").forEach(b=>b.onclick=()=>busy(async()=>{const ok=!!b.dataset.uok;let note=null;if(!ok){note="Score is wrong"}
     const {error}=await db.rpc("v3_unit_confirm",{p_id:+(b.dataset.uok||b.dataset.uno),p_ok:ok,p_note:note});if(error)throw error;toast11(ok?"Confirmed.":"Sent to Jon to sort out.");await unitLoad();renderUnit()}));
+  o.querySelectorAll("[data-upf]").forEach(b=>b.onclick=()=>busy(async()=>{const id=+b.dataset.upf,x=$("upfBox"+id);if(x.innerHTML){x.innerHTML="";return}
+    const {data,error}=await db.from("unit_proofs").select("img").eq("result_id",id).maybeSingle();if(error)throw error;x.innerHTML=data?`<img src="${data.img.replace(/"/g,"")}" alt="Screenshot of the match stats" style="width:100%;border-radius:12px;margin-top:8px">`:"<p class='note'>Screenshot no longer available.</p>"}));
+  const pg=$("uPlayGo");if(pg)pg.onclick=()=>{const id=+$("uPlayOpp").value,op=U3P.find(p=>p.id===id);if(!op){$("uPlayErr").textContent="Choose your opponent.";return}unitPlayStart(op)};
+  const up=$("uPic");if(up){U3OCR=null;const meP=U3P.find(p=>p.user_id===ME.id);ocrButton(up.closest("label"),up,()=>{const op=U3P.find(p=>p.id===+$("uOpp").value);return [[meP?meP.name:PN(ME.id),PN(ME.id)],[op?op.name:"Opponent"]]},r=>{const ia=r.swap?1:0,ib=r.swap?0:1;U3OCR={r,ia,ib};
+    if(r.legs){$("uMe").value=r.legs[ia];$("uOp").value=r.legs[ib]}const t=r.stats.tda;if(t){$("uMeA").value=t[ia];$("uOpA").value=t[ib]}})}
   const sd=$("uSend");if(sd)sd.onclick=()=>busy(async()=>{const e=$("uErr");e.textContent="";const opp=+$("uOpp").value,a=+$("uMe").value,b=+$("uOp").value;
-    if(!opp){e.textContent="Choose your opponent.";return}const st=v=>v?{tda:+v}:null;
-    sd.disabled=true;const {error}=await db.rpc("v3_unit_submit",{p_unit:U3.id,p_opp:opp,p_me_legs:a,p_opp_legs:b,p_me_stats:st($("uMeA").value),p_opp_stats:st($("uOpA").value),p_date:$("uDt").value||null});sd.disabled=false;
-    if(error){e.textContent=error.message;return}toast11("Result sent. Your opponent will confirm it.");U3TAB="results";await unitLoad();renderUnit()});
+    if(!opp){e.textContent="Choose your opponent.";return}
+    const st=(v,i)=>{const o={};if(U3OCR){for(const k of ["f9","b180","b160","b140","b120","b100","co","dbl","hf","hs","bl","cop"]){const x=U3OCR.r.stats[k];if(x&&x[i]!=null&&x[i]!=="")o[k]=+x[i]}}if(v)o.tda=+v;if(U3OCR)o.src="app";return Object.keys(o).length?o:null};
+    sd.disabled=true;const {data:rid,error}=await db.rpc("v3_unit_submit",{p_unit:U3.id,p_opp:opp,p_me_legs:a,p_opp_legs:b,p_me_stats:st($("uMeA").value,U3OCR?U3OCR.ia:0),p_opp_stats:st($("uOpA").value,U3OCR?U3OCR.ib:1),p_date:$("uDt").value||null});
+    if(error){sd.disabled=false;e.textContent=error.message;return}
+    const f=up&&up.files&&up.files[0];if(f&&rid){try{const bl=await shrink(f);const url=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(bl)});const r2=await db.rpc("v3_unit_proof",{p_result:rid,p_img:url});if(r2.error)toast11("Result sent, but the screenshot didn't upload: "+r2.error.message)}catch(_){toast11("Result sent, but the screenshot didn't upload.")}}
+    sd.disabled=false;U3OCR=null;toast11("Result sent. Your opponent will confirm it.");U3TAB="results";await unitLoad();renderUnit()});
   o.querySelectorAll("[data-usg]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_signup",{p_unit:U3.id,p_in:b.dataset.usg==="1"});if(error)throw error;toast11(b.dataset.usg==="1"?"You're in for Season 2.":"Got it. Thanks for letting us know.");await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-ust]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_status",{p_player:+b.dataset.ust,p_status:b.dataset.s});if(error)throw error;toast11("Done.");await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-urn]").forEach(b=>b.onclick=()=>{const x=$("urnBox"+b.dataset.urn);x.hidden=!x.hidden});
@@ -3651,9 +3666,24 @@ function playDropdowns(){const out=$("playOut");if(!out)return;const mem=playMem
     const c=h.parentElement;c.classList.toggle("ddclosed");const m=playMem();m[h.dataset.ddk]=!c.classList.contains("ddclosed");try{localStorage.setItem("11d-playdd",JSON.stringify(m))}catch(_){}})}
   [...out.children].forEach(c=>{if(!c.classList.contains("card"))return;const h=c.querySelector(":scope > h2");if(!h||h.classList.contains("ddh"))return;
     const key=h.textContent.trim().slice(0,40);h.classList.add("ddh");h.dataset.ddk=key;h.setAttribute("role","button");h.tabIndex=0;c.classList.add("ddc");
-    const open=key in mem?!!mem[key]:/^(Your matches|Check your results|🎯 Want to play)/i.test(key);c.classList.toggle("ddclosed",!open)})}
+    const open=key in mem?!!mem[key]:/^(Your matches|Check your results|🎯 Want to play|▶ Play now)/i.test(key);c.classList.toggle("ddclosed",!open)})}
 {const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);try{playDropdowns()}catch(e){console.warn(e)}return r}}
 {const mo=new MutationObserver(()=>{try{playDropdowns()}catch(_){}});const go=()=>{const o=$("playOut");if(o)mo.observe(o,{childList:true})};go()}
+
+// ===================== 41 Unit league: Play now (score on 11 Darts, result goes to the unit league) =====================
+function unitPlayStart(op){PLAYERS=PLAYERS.filter(p=>p.id!=="unitopp");PLAYERS.push({id:"unitopp",display_name:op.name,caller_name:op.name,country:"",status:"guest"});
+  const m={id:-Date.now(),kind:"fun",unitPlay:{unit:U3.id,opp:op.id,name:op.name},player_a:ME.id,player_b:"unitopp",first_to:5,start_score:501,status:"scheduled"};MATCHES.push(m);
+  openScorer(m.id,"local").then(()=>{const i=MATCHES.indexOf(m);if(i>=0)MATCHES.splice(i,1);if(SC&&SC.m.unitPlay){SC.st.draw=true;renderScorer()}})}
+const _renderScorerUnit=renderScorer;renderScorer=function(){_renderScorerUnit();if(!SC||!SC.m.unitPlay||!SC.st.done)return;const b=$("scSubmit");if(!b||b.dataset.u)return;b.dataset.u="1";b.textContent="Send to "+(U3?U3.name:"your league");
+  b.onclick=async()=>{const st=SC.st,a=legsWon(st,"A"),c=legsWon(st,"B"),sa=calcStats(st,"A"),sb=calcStats(st,"B"),u=SC.m.unitPlay;b.disabled=true;
+    const {error}=await db.rpc("v3_unit_submit",{p_unit:u.unit,p_opp:u.opp,p_me_legs:a,p_opp_legs:c,p_me_stats:sa,p_opp_stats:sb,p_date:new Date().toISOString().slice(0,10)});
+    if(error){b.disabled=false;$("scErr").textContent=error.message;return}PLAYERS=PLAYERS.filter(p=>p.id!=="unitopp");SC=null;toast11("Result sent to "+u.name+" to confirm.");U3TAB="results";await unitLoad();show("unit");renderUnit()}};
+// Play page: "Play now" picker when you're in a private league as well
+function playPicker(){const out=$("playOut");if(!out||!ME||!U3||$("pickCard"))return;
+  const c=document.createElement("div");c.className="card";c.id="pickCard";
+  c.innerHTML=`<h2>▶ Play now</h2><label class="f">Which league?<select id="pickSel"><option value="pub">11 Darts league: your matches below</option><option value="unit">🔒 ${esc(U3.name)}: play a match</option></select></label><button class="btn primary" id="pickGo" style="width:100%;min-height:52px">Go</button>`;
+  out.prepend(c);$("pickGo").onclick=()=>{if($("pickSel").value==="unit"){U3TAB="enter";show("unit");renderUnit();window.scrollTo(0,0)}else{const y=[...out.querySelectorAll(":scope > .card > h2")].find(h=>/^Your matches/i.test(h.textContent));if(y){y.parentElement.classList.remove("ddclosed");y.scrollIntoView({behavior:"smooth"})}}}}
+{const _rp=renderPlay;renderPlay=function(){const r=_rp.apply(this,arguments);try{playPicker()}catch(e){console.warn(e)}return r}}
 
 load();
 </script>
