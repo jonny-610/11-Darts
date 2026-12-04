@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-SqL/EZc2KvUnRjqdWOfWOHn3FXyypCbdgQRe027cQ3Y=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-wz0hQECWKhlTWLGOTJ1KTcPHgG4po7DzzhKWH1r4EYw=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -1893,7 +1893,7 @@ function renderTourn(){const out=$("tOut");if(!out)return;const t=TOURNS.find(x=
   out.innerHTML=h;$("tBack").onclick=()=>show("play");
   // staff buttons
   const sb=$("tStaff");const btn=(l,f,cls="")=>{const b=document.createElement("button");b.className="btn "+cls;b.textContent=l;b.onclick=async()=>{if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again: "+l;return}b.disabled=true;const r=await f();b.disabled=false;if(r&&r.error){$("tErr").textContent=r.error.message;b.dataset.armed="";b.textContent=l}else load()};sb.appendChild(b)};
-  if(staff&&t.status==="open")btn(`Draw the groups (${ent.length} players)`,()=>db.rpc("v2_tourn_draw",{p_id:t.id}),"primary");
+  if(staff&&t.status==="open"&&!t.everyone)btn(`Draw the groups (${ent.length} players)`,()=>db.rpc("v2_tourn_draw",{p_id:t.id}),"primary");
   if(staff&&t.status==="groups"){const all=[];for(let k=1;k<=g;k++)all.push(groupTable(t,k));
     if(all.every(x=>x.done&&!x.po)&&!MATCHES.some(m=>m.tournament_id===t.id&&m.stage==="Play-off"&&["scheduled","submitted","disputed"].includes(m.status)))btn("Start the knockouts",()=>db.rpc("v2_tourn_knockout",{p_id:t.id,p_order:koOrder(t)}),"primary");
     else{const n=document.createElement("span");n.className="note";n.textContent="Knockouts start once every group match (and any play-off) is confirmed.";sb.appendChild(n)}}
@@ -2402,7 +2402,13 @@ renderTourn=function(){const t=TOURNS.find(x=>x.id===TID);
   card.querySelectorAll("span.note").forEach(x=>{if(x.textContent==="(19:30 UK time)")x.textContent="("+new Date(t.starts_at).toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"})+" UK time)"});
   if(t.organiser&&t.organiser!==ME?.id){const h=card.querySelector("h2");if(h&&!card.querySelector(".torg")){const p=document.createElement("p");p.className="note torg";p.innerHTML="Run by "+nameLink(t.organiser);h.after(p)}}
   if(org&&t.status==="requested"&&!card.querySelector(".treq")){const p=document.createElement("p");p.className="okmsg treq";p.textContent="Your request is with the admins. You'll get a notification when they reply.";card.appendChild(p)}
-  if(t.everyone){
+  if(t.unit_id){
+    card.querySelectorAll("p.note").forEach(p=>{if(/^One night\./.test(p.textContent))p.remove()});
+    const ut=(typeof U3T!=="undefined"?U3T:[]).find(x=>x.t_id===t.id),ue=ut?U3E.filter(e=>e.tournament_id===ut.id):[],ready=ue.filter(e=>{const pl=U3P.find(x=>x.id===e.player_id);return pl&&pl.user_id&&pl.status==="Active"}).length,meIn=ue.some(e=>{const pl=U3P.find(x=>x.id===e.player_id);return pl&&pl.user_id===ME?.id});
+    card.querySelectorAll("[data-tent]").forEach(b=>{const s=document.createElement("p");s.className=meIn?"okmsg":"note";s.innerHTML=meIn?"✅ <b>You're entered.</b> Be on 11 Darts by 14:00 for the draw.":"Enter on the 11 EOD&amp;S page, under Cups.";b.replaceWith(s)});
+    const note=[...card.querySelectorAll("p")].find(p=>/entered/.test(p.textContent));if(note&&t.status==="open")note.innerHTML=`<b>${ue.length||ent.length}</b> entered · <b>${ready||ent.length}</b> signed in and ready for the draw.`+(ue.length&&ready<ue.length?` <span class="note">Anyone not signed in by the start is left out.</span>`:"")}
+  else if(t.auto){card.querySelectorAll("p.note").forEach(p=>{if(/^One night\./.test(p.textContent))p.remove()})}
+  else if(t.everyone){
     card.querySelectorAll("p.note").forEach(p=>{if(/^One night\. Random draw/.test(p.textContent))p.textContent=CUP_RULES});
     card.querySelectorAll("[data-tent]").forEach(b=>{const s=document.createElement("p");s.className="okmsg";s.innerHTML="✅ <b>You're in.</b> Everyone plays. Open 11 Darts before 19:30 so your first match isn't a bye.";b.replaceWith(s)});
     const note=[...card.querySelectorAll("p")].find(p=>/entered/.test(p.textContent));if(note&&t.status==="open"){const n=tEntrants(t.id).length;note.innerHTML=`<b>${n}</b> players are in.`}}
@@ -3518,7 +3524,7 @@ function dblState(log,n){let i=0,u=0;const res=[];for(const h of log){u++;if(h){
 
 // ===================== 38 Private unit leagues (2 Dec) =====================
 // Join with 11darts.com/?unit=CODE. Members only: unit name, players and results are hidden from everyone else.
-let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[],U3PF=[],U3OCR=null;
+let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[],U3PF=[],U3OCR=null,U3CAM=null;
 try{const q=new URLSearchParams(location.search).get("unit");if(q){localStorage.setItem("unitCode",q);history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
 {const sec=document.createElement("section");sec.id="v-unit";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="unitOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
 async function unitLoad(){U3S=[];U3=null;if(!ME)return;
@@ -3534,6 +3540,7 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   U3P=pl.data||[];U3R=rs.data||[];U3T=ts.data||[];
   U3E=U3T.length?((await db.from("unit_t_entries").select("*").in("tournament_id",U3T.map(t=>t.id))).data||[]):[];
   U3PF=((await db.from("unit_proofs").select("result_id")).data||[]).map(x=>x.result_id);
+  if(U3ROLE==="admin"){const ids=U3P.map(p=>p.user_id).filter(Boolean);const cc=ids.length?((await db.from("cam_checks").select("*").in("user_id",ids)).data||[]):[];U3CAM={};cc.forEach(c=>U3CAM[c.user_id]=c)}
   U3SEA=(await db.from("unit_seasons").select("*").eq("unit_id",U3.id).order("start_date")).data||[];
   U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
 const _uLoad=load;load=async function(){const uv=CUR==="unit";const r=await _uLoad.apply(this,arguments);try{await unitLoad()}catch(e){console.warn(e)}
@@ -3598,7 +3605,9 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       <p class="note">${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id);return esc(U3PN(e.player_id))+(p&&!p.user_id?" (not signed in yet)":"")}).join(", ")||"No entries yet."}</p>
       <p>4 groups, everyone plays everyone in their group, first to 2, 14:00 to 16:00. Top 2 go through. Quarters and semis first to 3, final first to 4. Played online on 11 Darts, each on your own phone with video.</p>
       <p class="note"><b>To be in the draw you must open the join link and pick your name before 14:00.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}</div></div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
+      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}${me?`<button class="btn" data-camtest="1">📷 Test my camera</button>`:""}</div>
+      ${U3ROLE==="admin"&&U3CAM?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
+        ${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id)||{};const c=U3CAM[p.user_id];return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(U3PN(e.player_id))}: ${!p.user_id?"<span class='note'>not signed in yet</span>":!c?"<span class='note'>not tested yet</span>":(c.camera&&(c.relay||c.direct))?"✅ passed"+(c.relay?"":" <span class='note'>(no relay)</span>"):"❌ "+(c.camera?"connection":"camera")+" problem"}</div>`}).join("")}</details>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
     const ans=id=>(U3SG.find(x=>x.player_id===id)||{}).answer,ppl=U3P.filter(p=>p.status!=="Withdrawn"||ans(p.id));
     const grp=(t,l)=>`<h3 style="margin:12px 0 4px">${t} (${l.length})</h3>${l.length?l.map(p=>`<div style="padding:4px 0">${esc(p.name)} <span class="note">${p.user_id?"· signed in":"· not signed in yet"}</span></div>`).join(""):"<p class='note'>Nobody.</p>"}`;
@@ -3641,6 +3650,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
   o.querySelectorAll("[data-urn]").forEach(b=>b.onclick=()=>{const x=$("urnBox"+b.dataset.urn);x.hidden=!x.hidden});
   o.querySelectorAll("[data-urnsave]").forEach(b=>b.onclick=()=>busy(async()=>{const id=b.dataset.urnsave;const {error}=await db.rpc("v3_unit_admin_rename",{p_player:+id,p_name:$("urnIn"+id).value});if(error)throw error;toast11("Name changed.");await unitLoad();renderUnit()}));
   const nd=$("uNudge");if(nd)nd.onclick=()=>busy(async()=>{const {data,error}=await db.rpc("v3_unit_admin_nudge",{p_unit:U3.id});if(error)throw error;$("uNudgeOut").textContent=`Reminder sent to ${data.sent}.`+(data.not_signed_in?` ${data.not_signed_in} haven't signed in yet, so message them on Discord or Signal.`:"")});
+  o.querySelectorAll("[data-camtest]").forEach(b=>b.onclick=()=>camCheck());
   o.querySelectorAll("[data-utview]").forEach(b=>b.onclick=()=>show("tourn:"+b.dataset.utview));
   o.querySelectorAll("[data-ucup]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_cup_enter",{p_t:+b.dataset.ucup,p_in:b.dataset.in==="1"});if(error)throw error;await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-uca]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_claim",{p_player:+b.dataset.uca,p_ok:b.dataset.ok==="1"});if(error)throw error;await unitLoad();renderUnit()}));
@@ -3732,6 +3742,7 @@ async function renderSettings(){let v=$("v-settings");if(!v){v=document.createEl
     <div class="setChips">${[["1","1 second"],["2","2 seconds"],["3","3 seconds"]].map(([k,t])=>`<button class="chip" data-gap="${k}" aria-pressed="${prefGet("gap","2")===k}">${t}</button>`).join("")}</div>
     ${row("doc","Caller captions","Every call in big writing on screen",sw("scCap",A11Y.captions,"Caller captions"))}
     ${row("phone","Buzz on my turn","Vibrates when it's your throw",sw("scBuzz",A11Y.buzz,"Buzz on my turn"))}</div>`;
+  if(ME)h+=`<div class="setBox"><h3>Camera</h3><button class="setRow" data-camtest="1"><span class="ic">${sic("phone")}</span><span class="tx"><b>Test my camera</b><span>Checks your camera and that video can reach other players from where you are. Takes 20 seconds.</span></span><span class="chev" aria-hidden="true">›</span></button></div>`;
   if(ME&&mem)h+=`<div class="setBox"><h3>Privacy</h3>${row("eye","Show me online",SETP&&SETP.hide_online?"Hidden. Other players don't see your green dot. You can still play and get invites.":"On. Other players see a green dot when you're using 11 Darts.",sw("pvOnline",!(SETP&&SETP.hide_online),"Show me online"))}</div>`;
   h+=`<div class="setBox"><h3>Look and accessibility</h3><div class="setRow" style="cursor:default"><span class="ic">${sic("sun")}</span><span class="tx"><b>Text size</b></span></div>
     <div class="setChips">${[["n","Normal"],["l","Large"],["xl","Extra large"]].map(([k,t])=>`<button class="chip" data-size2="${k}" aria-pressed="${A11Y.size===k}">${t}</button>`).join("")}</div>
@@ -3740,6 +3751,7 @@ async function renderSettings(){let v=$("v-settings");if(!v){v=document.createEl
   h+=`<div class="setBox"><h3>Help</h3>${link("help","How 11 Darts works","Joining, playing, results and Cups","how")}${link("chat","Help & support","Ask on our Discord or send feedback","page:support")}${link("flag","Rules","League, Cups and fair play","page:rules")}${link("eye","Accessibility","What we do to make 11 Darts easy to use","page:accessibility")}${link("doc","Terms & privacy","What we keep and why","page:legal")}</div>`;
   h+=`<div class="setBox"><h3>About</h3><p style="padding:0 18px 16px;margin:0">11 Darts is free: no adverts and nothing to buy. It's run by Jon Crossley for darts players. Donations help pay for the running costs.</p></div>`;
   v.innerHTML=h;
+  v.querySelectorAll("[data-camtest]").forEach(b=>b.onclick=()=>camCheck());
   v.querySelectorAll("[data-sgo]").forEach(b=>b.onclick=()=>{const k=b.dataset.sgo;if(k==="signin"){show("home");return}omGo(k)});
   NGROUPS.forEach(([k])=>{const c=$("ng_"+k);if(c)c.onchange=()=>setSave()});
   const em=$("ngEmail");if(em)em.onchange=async()=>{const {error}=await db.rpc("v2_set_email_notes",{p_on:em.checked});if(error){em.checked=!em.checked;toast11(error.message)}else{EMAIL_ON=em.checked;toast11("Saved.")}};
@@ -3815,6 +3827,26 @@ function unitHomeCard(){const hm=$("v-home");if(!hm||CUR!=="home"||!ME||!U3){con
   c.innerHTML=h;c.querySelectorAll("[data-uh]").forEach(b=>b.onclick=()=>{U3TAB=b.dataset.uh;show("unit");window.scrollTo(0,0)})}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{unitHomeCard()}catch(e){console.warn(e)}return r}}
 {const _l=load;load=async function(){const r=await _l.apply(this,arguments);try{if(CUR==="home")unitHomeCard()}catch(_){}return r}}
+
+// ===================== 45 Test my camera: camera + can video reach other players from this network =====================
+async function camCheck(){if(!ME){toast11("Sign in first.");return}
+  const p=document.createElement("div");p.className="reppop";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","Camera test");
+  p.innerHTML=`<div class="card"><h2>📷 Camera test</h2><video id="ctV" autoplay playsinline muted style="width:100%;max-height:40vh;background:#000;border-radius:12px"></video>
+    <ul id="ctL" style="list-style:none;padding:0;margin:12px 0;font-size:18px;line-height:1.6"><li>⏳ Camera…</li></ul><p class="note" id="ctN"></p><button class="btn" id="ctX" style="width:100%;min-height:52px">Close</button></div>`;
+  document.body.appendChild(p);let stream=null,pc=null;const L=$("ctL"),set=h=>L.innerHTML=h;
+  const close=()=>{try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(_){}try{pc&&pc.close()}catch(_){}p.remove()};$("ctX").onclick=close;
+  let cam=false,relay=false,direct=false,turn=false,lines=[];
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("ctV").srcObject=stream;cam=true;lines.push("✅ Camera works")}
+  catch(e){lines.push("❌ Camera: "+(e&&e.name==="NotAllowedError"?"blocked. Allow the camera for 11darts.com in your browser or phone settings, then try again.":"couldn't start ("+esc(e&&e.name||"error")+")."))}
+  set(lines.map(x=>`<li>${x}</li>`).join("")+"<li>⏳ Connection…</li>");
+  let ice=[{urls:"stun:stun.l.google.com:19302"}];try{const r=await db.functions.invoke("turn",{body:{}});if(r.data){ice=r.data.iceServers||ice;turn=!!r.data.turn}}catch(_){}
+  try{pc=new RTCPeerConnection({iceServers:ice});pc.createDataChannel("t");pc.onicecandidate=e=>{const c=e.candidate&&e.candidate.candidate||"";if(/ typ relay/.test(c))relay=true;if(/ typ srflx/.test(c))direct=true};
+    await pc.setLocalDescription(await pc.createOffer());await new Promise(ok=>{const t=setTimeout(ok,8000);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);ok()}}})}catch(_){}
+  lines.push(relay?"✅ Video can reach other players (relay works)":direct?"✅ Video can reach other players"+(turn?"":" (direct only)"):"❌ Video couldn't get out from this network");
+  set(lines.map(x=>`<li>${x}</li>`).join(""));
+  const ok=cam&&(relay||direct);$("ctN").innerHTML=ok?"<b>You're good to play online.</b> Test again on the day if you're on a different Wi-Fi.":(!cam?"Fix the camera, then run the test again.":"Try mobile data instead of this Wi-Fi, then run the test again. Some work or base Wi-Fi blocks video.")+(!turn&&!relay?"":"");
+  try{await db.rpc("v2_cam_check",{p_camera:cam,p_relay:relay,p_direct:direct,p_turn:turn,p_device:(navigator.userAgent.match(/\(([^)]+)\)/)||["",""])[1].slice(0,120)})}catch(_){}
+  try{pc&&pc.close()}catch(_){}}
 
 load();
 </script>
