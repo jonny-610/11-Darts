@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-wz0hQECWKhlTWLGOTJ1KTcPHgG4po7DzzhKWH1r4EYw=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-Fum5V+rg2c1LiQVODIIBphZ17puk3XGqLeBX+AY0i2Y=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3524,7 +3524,7 @@ function dblState(log,n){let i=0,u=0;const res=[];for(const h of log){u++;if(h){
 
 // ===================== 38 Private unit leagues (2 Dec) =====================
 // Join with 11darts.com/?unit=CODE. Members only: unit name, players and results are hidden from everyone else.
-let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[],U3PF=[],U3OCR=null,U3CAM=null;
+let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[],U3PF=[],U3OCR=null,U3CAM=null,U3MEM=[];
 try{const q=new URLSearchParams(location.search).get("unit");if(q){localStorage.setItem("unitCode",q);history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
 {const sec=document.createElement("section");sec.id="v-unit";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="unitOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
 async function unitLoad(){U3S=[];U3=null;if(!ME)return;
@@ -3540,6 +3540,7 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   U3P=pl.data||[];U3R=rs.data||[];U3T=ts.data||[];
   U3E=U3T.length?((await db.from("unit_t_entries").select("*").in("tournament_id",U3T.map(t=>t.id))).data||[]):[];
   U3PF=((await db.from("unit_proofs").select("result_id")).data||[]).map(x=>x.result_id);
+  if(U3ROLE==="admin"){const mm=await db.rpc("v3_unit_admin_members",{p_unit:U3.id});U3MEM=mm.data||[]}
   if(U3ROLE==="admin"){const ids=U3P.map(p=>p.user_id).filter(Boolean);const cc=ids.length?((await db.from("cam_checks").select("*").in("user_id",ids)).data||[]):[];U3CAM={};cc.forEach(c=>U3CAM[c.user_id]=c)}
   U3SEA=(await db.from("unit_seasons").select("*").eq("unit_id",U3.id).order("start_date")).data||[];
   U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
@@ -3615,6 +3616,16 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       ${grp("✓ In",ppl.filter(p=>ans(p.id)==="in"))}${grp("✗ Out",ppl.filter(p=>ans(p.id)==="out"))}${grp("? Not answered",ppl.filter(p=>!ans(p.id)))}
       <button class="btn" id="uNudge" style="margin-top:12px">Remind everyone who hasn't answered</button><p class="okmsg" id="uNudgeOut"></p>`,true);
     const ST={Hold:"Holding pen",Active:"In the league",Withdrawn:"Withdrawn"};
+    const mem=U3MEM.filter(m=>m.account!=="suspended"),unl=mem.filter(m=>!m.player_id),free=U3P.filter(p=>!p.user_id).sort((a,b)=>a.name.localeCompare(b.name));
+    const dt=d=>new Date(d).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const dsel=(id,v)=>`<select id="${id}" aria-label="Division" style="max-width:130px"><option value="">No division</option>${[1,2,3].map(d=>`<option value="${d}"${v===d?" selected":""}>Division ${d}</option>`).join("")}</select>`;
+    const mrow=m=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(m.name||"No name")}</b>${m.role==="admin"?" <span class='note'>· admin</span>":""} <span class="note">· joined ${dt(m.joined_at)}</span></div>
+      ${m.player_id?`<div style="margin-top:4px">➜ Playing as <b>${esc(m.player)}</b> · ${ST[m.status]||esc(m.status)}</div>
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">${dsel("umDiv"+m.player_id,m.division)}<button class="btn" data-umdiv="${m.player_id}">Save division</button>${m.status==="Hold"?`<button class="btn primary" data-ust="${m.player_id}" data-s="Active">Add to Season 2</button>`:""}</div>`
+      :`<div style="margin-top:4px;color:#A86A00;font-weight:700">⚠ Not linked to a name yet${m.claiming?` · asked to be <b>${esc(m.claiming)}</b>`:""}</div>
+        <label class="f" style="margin-top:6px">Who are they?<select id="umP${esc(m.user_id)}"><option value="new">➕ New player (add as ${esc(m.name||"New player")})</option>${free.map(p=>`<option value="${p.id}">${esc(p.name)} · ${ST[p.status]||esc(p.status)}</option>`).join("")}</select></label>
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">${dsel("umD"+esc(m.user_id),null)}<button class="btn primary" data-umlink="${esc(m.user_id)}">Link</button></div>`}</div>`;
+    body+=U3DD(`Who joined (${mem.length}${unl.length?` · ${unl.length} not linked`:""})`,`<p class="note">Everyone who joined with the link, newest first, and the name they play as. New players start in the holding pen.</p>${mem.map(mrow).join("")||"<p class='note'>Nobody yet.</p>"}`,unl.length>0);
     const prow=p=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.name)}</b> <span class="note">· ${ST[p.status]||esc(p.status)}${p.user_id?"":" · not signed in yet"}</span></div>
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${p.status==="Hold"?`<button class="btn primary" data-ust="${p.id}" data-s="Active">Add to Season 2</button>`:""}${p.status==="Active"?`<button class="btn" data-ust="${p.id}" data-s="Withdrawn">Withdraw</button>`:""}${p.status==="Withdrawn"?`<button class="btn" data-ust="${p.id}" data-s="Active">Reinstate</button>`:""}<button class="btn" data-urn="${p.id}">Rename</button></div>
       <div id="urnBox${p.id}" hidden class="row" style="gap:6px;margin-top:6px"><input id="urnIn${p.id}" value="${esc(p.name)}" maxlength="30" style="flex:1;min-width:0"><button class="btn primary" data-urnsave="${p.id}">Save</button></div></div>`;
@@ -3647,6 +3658,9 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
     sd.disabled=false;U3OCR=null;toast11("Result sent. Your opponent will confirm it.");U3TAB="results";await unitLoad();renderUnit()});
   o.querySelectorAll("[data-usg]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_signup",{p_unit:U3.id,p_in:b.dataset.usg==="1"});if(error)throw error;toast11(b.dataset.usg==="1"?"You're in for Season 2.":"Got it. Thanks for letting us know.");await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-ust]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_admin_status",{p_player:+b.dataset.ust,p_status:b.dataset.s});if(error)throw error;toast11("Done.");await unitLoad();renderUnit()}));
+  o.querySelectorAll("[data-umlink]").forEach(b=>b.onclick=()=>busy(async()=>{const u=b.dataset.umlink,v=$("umP"+u).value,d=$("umD"+u).value;b.disabled=true;
+    const {data,error}=await db.rpc("v3_unit_admin_link",{p_unit:U3.id,p_user:u,p_player:v==="new"?null:+v,p_div:d?+d:null});b.disabled=false;if(error)throw error;toast11("Linked as "+data+".");await unitLoad();renderUnit()}));
+  o.querySelectorAll("[data-umdiv]").forEach(b=>b.onclick=()=>busy(async()=>{const id=b.dataset.umdiv,d=$("umDiv"+id).value;const {error}=await db.rpc("v3_unit_admin_division",{p_player:+id,p_div:d?+d:null});if(error)throw error;toast11("Division saved.");await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-urn]").forEach(b=>b.onclick=()=>{const x=$("urnBox"+b.dataset.urn);x.hidden=!x.hidden});
   o.querySelectorAll("[data-urnsave]").forEach(b=>b.onclick=()=>busy(async()=>{const id=b.dataset.urnsave;const {error}=await db.rpc("v3_unit_admin_rename",{p_player:+id,p_name:$("urnIn"+id).value});if(error)throw error;toast11("Name changed.");await unitLoad();renderUnit()}));
   const nd=$("uNudge");if(nd)nd.onclick=()=>busy(async()=>{const {data,error}=await db.rpc("v3_unit_admin_nudge",{p_unit:U3.id});if(error)throw error;$("uNudgeOut").textContent=`Reminder sent to ${data.sent}.`+(data.not_signed_in?` ${data.not_signed_in} haven't signed in yet, so message them on Discord or Signal.`:"")});
