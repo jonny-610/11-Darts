@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-Ql7e674Z2/5vZAxqnZ3Aq25Xk+E7GnaruUKW6TJJb3I=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-OV0lRJ3pWuW0qpRMcyIkwTH1E0aVqdfatnv9FJCoywY=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3567,6 +3567,48 @@ function unitLeft(me){const live=U3SEA.find(x=>x.status==="live");if(!live||!me|
   return {live,end,rows:opp.map(p=>({p,played:n(p.id),left:Math.max(0,2-n(p.id))})).sort((a,b)=>b.left-a.left||a.p.name.localeCompare(b.p.name))}}
 const U3PN=id=>{const p=U3P.find(x=>x.id===id);return p?p.name:"?"};
 function unitMe(){return ME?U3P.find(p=>p.user_id===ME.id):null}
+function unitOverview(){
+  const act=U3P.filter(p=>p.status==="Active"),hold=U3P.filter(p=>p.status==="Hold"),linked=act.filter(p=>p.user_id),notIn=act.filter(p=>!p.user_id);
+  const live=U3SEA.find(x=>x.status==="live"),now=Date.now(),day=864e5;
+  const lr=U3R.filter(r=>!r.voided&&(!live||r.season_id===live.id)),done=lr.filter(r=>r.confirmed_at&&!r.disputed),wait=lr.filter(r=>!r.confirmed_at&&!r.disputed),dis=lr.filter(r=>r.disputed);
+  const old=wait.filter(r=>now-new Date(r.created_at||r.match_date).getTime()>2*day);
+  let need=0;const one=unitOne();
+  if(one){const n=one.ids.size;need=n*(n-1)}else{const by={};act.forEach(p=>{if(p.division!=null)by[p.division]=(by[p.division]||0)+1});Object.values(by).forEach(n=>need+=n*(n-1))}
+  const pct=need?Math.round(done.length/need*100):0;
+  let end=null,daysLeft=null;if(live){end=new Date(live.start_date);end.setDate(end.getDate()+live.weeks*7-1);daysLeft=Math.max(0,Math.ceil((end-now)/day))}
+  const ans=id=>(U3SG.find(x=>x.player_id===id)||{}).answer,s2in=act.filter(p=>ans(p.id)==="in").length,s2out=U3P.filter(p=>ans(p.id)==="out").length,s2na=act.filter(p=>!ans(p.id)).length;
+  const cup=U3T.find(t=>t.status!=="finished"&&t.status!=="cancelled"),ce=cup?U3E.filter(e=>e.tournament_id===cup.id):[],cr=ce.filter(e=>(U3P.find(p=>p.id===e.player_id)||{}).user_id);
+  const camOk=U3CAM?linked.filter(p=>{const c=U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length:null;
+  const newWk=(U3MEM||[]).filter(m=>m.account!=="suspended"&&now-new Date(m.joined_at).getTime()<7*day).length;
+  // matches left per player (same rule as "Your matches left")
+  const left=act.filter(p=>!one||one.ids.has(p.id)).map(p=>{const opp=act.filter(q=>q.id!==p.id&&(one?one.ids.has(q.id):(p.division==null||q.division===p.division)));
+    const l=opp.reduce((s,q)=>s+Math.max(0,2-lr.filter(r=>(r.pa===p.id&&r.pb===q.id)||(r.pa===q.id&&r.pb===p.id)).length),0);
+    const pl=lr.filter(r=>r.pa===p.id||r.pb===p.id).length;return {p,l,pl}}).filter(x=>x.l>0).sort((a,b)=>b.l-a.l||a.pl-b.pl);
+  const tile=(n,lab,sub,warn)=>`<div style="background:var(--sunk);border-radius:14px;padding:12px 14px;min-width:0;${warn?"box-shadow:inset 0 0 0 2px #A86A00":""}"><div style="font-size:26px;font-weight:800;line-height:1.1">${n}</div><div style="font-weight:700;margin-top:2px">${lab}</div>${sub?`<div class="note" style="margin:2px 0 0">${sub}</div>`:""}</div>`;
+  const tiles=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${tile(`${linked.length}/${act.length}`,"Signed in",notIn.length?`${notIn.length} still to sign in`:"Everyone's in",notIn.length>0)}
+    ${tile(`${pct}%`,`${live?esc(live.name):"Season"} played`,`${done.length} of ${need} matches${daysLeft!=null?` · ${daysLeft} days left`:""}`,daysLeft!=null&&need&&pct<Math.round(100*(1-daysLeft/((live.weeks||1)*7)))-15)}
+    ${tile(wait.length,"Waiting to confirm",old.length?`${old.length} over 2 days old`:"All recent",old.length>0)}
+    ${tile(dis.length,"Disputes",dis.length?"Sort in Results":"None",dis.length>0)}
+    ${tile(`${s2in} in`,"Season 2",`${s2na} not answered · ${s2out} out`,s2na>0)}
+    ${cup?tile(ce.length,esc(cup.name),`${cr.length} signed in and ready`,ce.length-cr.length>0):tile("–","Cup","None open")}
+    ${tile(camOk==null?"–":`${camOk}/${linked.length}`,"Camera tests passed","",camOk!=null&&camOk<linked.length)}
+    ${tile(newWk,"Joined this week",hold.length?`${hold.length} in the holding pen`:"",hold.length>0)}
+  </div>`;
+  const todo=[];
+  if(dis.length)todo.push(`⚖️ ${dis.length} disputed result${dis.length>1?"s":""} to settle (Results tab)`);
+  if(old.length)todo.push(`⏳ ${old.length} result${old.length>1?"s":""} waiting over 2 days for the opponent to confirm`);
+  const unl=(U3MEM||[]).filter(m=>m.account!=="suspended"&&!m.player_id);if(unl.length)todo.push(`🔗 ${unl.length} joined but not linked to a name: ${unl.map(m=>esc(m.name||"?")).join(", ")}`);
+  if(hold.length)todo.push(`🟡 Holding pen: ${hold.map(p=>esc(p.name)).join(", ")}`);
+  const noDiv=act.filter(p=>p.division==null&&!one);if(noDiv.length&&live&&live.name==="Season 1")todo.push(`📋 No Season 1 division (go straight into Season 2): ${noDiv.map(p=>esc(p.name)).join(", ")}`);
+  const chase=notIn.map(p=>p.name),msg=`11 EOD&S darts 🎯 You're not on 11 Darts yet. It takes 1 minute: 11darts.com/?unit=EOD-XQNF49${cup?` - you must be signed in to be in the ${cup.name} draw.`:""}\n\n${chase.join("\n")}`;
+  const behind=left.slice(0,6);
+  const html=tiles+
+    `<h3 style="margin:16px 0 4px">Needs action</h3>${todo.length?todo.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${t}</div>`).join(""):"<p class='note'>Nothing. All good. ✅</p>"}`+
+    `<h3 style="margin:16px 0 4px">Not signed in yet (${notIn.length})</h3>${notIn.length?`<p style="margin:4px 0">${notIn.map(p=>esc(p.name)).join(", ")}</p><button class="btn" id="uovCopy" style="width:100%;margin-top:6px">📋 Copy a chase message for WhatsApp</button>`:"<p class='note'>Everyone is signed in.</p>"}`+
+    `<h3 style="margin:16px 0 4px">Most matches left</h3>${behind.length?behind.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(x.p.name)}${x.p.user_id?"":" <span class='note'>· not signed in</span>"}</span><b>${x.l} left · ${x.pl} played</b></div>`).join(""):"<p class='note'>Nobody behind.</p>"}`;
+  setTimeout(()=>{const b=$("uovCopy");if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast11("Copied. Paste it into WhatsApp.")}catch(e){prompt("Copy this:",msg)}}},0);
+  return U3DD("📊 League overview",html,true)}
 function unitHonours(){const live=U3SEA.find(x=>x.status==="live")||U3SEA[0];
   const rs=U3R.filter(r=>r.confirmed_at&&!r.voided&&!r.disputed&&(!live||r.season_id===live.id)),nm=id=>(U3P.find(p=>p.id===id)||{}).name||"?";
   const per=[];rs.forEach(r=>[[r.pa,r.stats_a],[r.pb,r.stats_b]].forEach(([id,st])=>{if(st)per.push({id,st,d:r.match_date})}));
@@ -3637,6 +3679,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       ${U3ROLE==="admin"&&U3CAM?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
         ${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id)||{};const c=U3CAM[p.user_id];return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(U3PN(e.player_id))}: ${!p.user_id?"<span class='note'>not signed in yet</span>":!c?"<span class='note'>not tested yet</span>":(c.camera&&(c.relay||c.direct))?"✅ passed"+(c.relay?"":" <span class='note'>(no relay)</span>"):"❌ "+(c.camera?"connection":"camera")+" problem"}</div>`}).join("")}</details>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
+    body+=unitOverview();
     const ans=id=>(U3SG.find(x=>x.player_id===id)||{}).answer,ppl=U3P.filter(p=>p.status!=="Withdrawn"||ans(p.id));
     const grp=(t,l)=>`<h3 style="margin:12px 0 4px">${t} (${l.length})</h3>${l.length?l.map(p=>`<div style="padding:4px 0">${esc(p.name)} <span class="note">${p.user_id?"· signed in":"· not signed in yet"}</span></div>`).join(""):"<p class='note'>Nobody.</p>"}`;
     body+=U3DD(`Season 2 sign-ups (${ppl.filter(p=>ans(p.id)==="in").length} in)`,`<p class="note">Withdrawn players only show if they answer.</p>
