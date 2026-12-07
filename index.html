@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-y/XRWIdod3bQ3fVVHKRK4cu5qq2wFNUzW2IJKE+WVOk=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-VKJ5d4h6OjL43KeqCWorLEFvwcJi2H725eOtnMzm61Y=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -719,7 +719,7 @@ function leagueTable(divId,season){const ps=PLAYERS.filter(p=>p.division_id===di
 function renderTables(){const out=$("tabOut");const divs=DIVS.filter(d=>!(d.leagues&&d.leagues.is_placement));const plac=DIVS.find(d=>d.leagues&&d.leagues.is_placement);
   if(TDIV==null)TDIV=(STATE&&STATE.profile.division_id)||(divs[0]&&divs[0].id);
   const s=liveSeason(),nx=nextSeason();
-  const head=s?`<p class="note">${esc(s.name)} · started ${new Date(s.start_date).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} · win 3, draw 1, loss 0 · top 1 up, bottom 1 down</p>`:`<p class="note">${nx?`${esc(nx.name)} starts Monday ${new Date(nx.start_date).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}.`:"No season scheduled yet."} Tables fill in as results are confirmed.</p>`;
+  const head=s?`<p class="note">${esc(s.name)} · started ${new Date(s.start_date).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} · win 3, draw 1, loss 0 · top 1 up, bottom 1 down</p>`:`<p class="note">${nx?`${esc(nx.name)} starts Monday ${new Date(nx.start_date).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}.`:SEASONS.some(x=>x.status==="held")?"The league is on hold for now. We'll tell you when it starts.":"No season scheduled yet."} Tables fill in as results are confirmed.</p>`;
   const t=leagueTable(TDIV,s);const n=t.length;
   const placRows=PLAYERS.filter(p=>p.status==="placement").map(p=>{const ms=MATCHES.filter(m=>m.kind==="placement"&&m.status==="confirmed"&&(m.player_a===p.id||m.player_b===p.id));const av=ms.length?ms.reduce((a,m)=>a+(+myStats(m,p.id).tda||0),0)/ms.length:null;return {p,n:ms.length,av}});
   out.innerHTML=`<div class="card"><h2>League tables</h2>${head}<div class="chips">${divs.map(d=>`<button class="chip" data-tdiv="${d.id}" aria-pressed="${d.id===TDIV}">${esc(d.name)}</button>`).join("")}</div>
