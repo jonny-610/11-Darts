@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-VKJ5d4h6OjL43KeqCWorLEFvwcJi2H725eOtnMzm61Y=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-Cvq3SokunKmQpEg6b01PHqde2iRR/FEKeXPDMtoe/ms=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3538,7 +3538,7 @@ try{const q=new URLSearchParams(location.search).get("unit");if(q){localStorage.
 async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   let code=null;try{code=localStorage.getItem("unitCode")}catch(_){}
   if(code){const {data,error}=await db.rpc("v3_unit_join",{p_code:code});try{localStorage.removeItem("unitCode")}catch(_){}
-    if(error)toast11(error.message);else{U3L=false;toast11("You're in. Welcome to the league.")}}
+    if(error)toast11(error.message);else{U3L=false;window.U3GO=true;toast11("You're in. Welcome to the league.")}}
   const m=await db.from("unit_members").select("unit_id,role").eq("user_id",ME.id);if(!m.data||!m.data.length)return;
   const u=await db.from("units").select("id,name,chat_url,join_url").in("id",m.data.map(x=>x.unit_id));U3S=u.data||[];if(!U3S.length)return;
   U3=U3S[0];U3ROLE=(m.data.find(x=>x.unit_id===U3.id)||{}).role;
@@ -3556,7 +3556,7 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   U3SP=U3SEA.length?((await db.from("unit_season_players").select("season_id,player_id").in("season_id",U3SEA.map(x=>x.id))).data||[]):[];
   U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
 const _uLoad=load;load=async function(){const uv=CUR==="unit";const r=await _uLoad.apply(this,arguments);try{await unitLoad()}catch(e){console.warn(e)}
-  if(U3&&uv){U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit()}
+  if(U3&&(uv||window.U3GO)){window.U3GO=false;U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit();try{window.scrollTo(0,0)}catch(_){}}
   else if(!ME){let c=null;try{c=localStorage.getItem("unitCode")}catch(_){}if(c)unitInviteNote()}
   else if(U3&&CUR==="play"){try{playPicker()}catch(_){}}return r};
 const _uRender=render;render=function(){const r=_uRender.apply(this,arguments);if(CUR==="unit")renderUnit();return r};
