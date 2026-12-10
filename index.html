@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-FoFQYA0SyrEWWPNW1+nEc5FLONkNcx/6idaxEksRzmU=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-k6Z0JofzeHz6ZMb9TaIexV97W9lGvwzuBRmnmHrCHT4=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -471,7 +471,9 @@ function renderMe(){
      <h3>My settings</h3>
      <div class="row"><label class="f">Scoring app<select id="mApp">${["","DartCounter","Autodarts","Dartsmind","Other"].map(a=>`<option ${a===(p.app_name||"")?"selected":""} value="${a}">${a||"None"}</option>`).join("")}</select></label><label class="f">App profile link<input id="mLink" value="${esc(p.app_link||"")}" placeholder="https://"></label></div>
      <label class="check"><input type="checkbox" id="mOpt" ${p.challenge_opt_out?"checked":""}> Don't let people challenge me</label>
+     <label class="check"><input type="checkbox" id="mWatch" ${p.watch_ok!==false?"checked":""}> <span>Let people watch my board camera on <b>Live now</b> during Cup matches (picture only, no sound)</span></label>
      <div class="row"><button class="btn primary" id="mSave">Save</button><button class="btn" data-prof="${p.id}">How others see me</button><button class="btn" id="out2">Sign out</button></div><p class="err" id="mErr"></p>`;
+    const mw=$("mWatch");if(mw)mw.onchange=async()=>{const want=mw.checked;mw.disabled=true;const {error}=await db.rpc("v2_set_watch",{p_ok:want});mw.disabled=false;if(error){mw.checked=!want;toast11(error.message);return}STATE.profile.watch_ok=want;if(!want)sfuStop();toast11(want?"Done. People can watch your board camera on Live now.":"Done. Nobody can watch your board camera on Live now.",4000)};
     const s=$("mSave");if(s)s.onclick=async()=>{const {error}=await db.rpc("v2_update_me",{p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone,p_app:$("mApp").value,p_app_link:$("mLink").value.trim(),p_opt_out:$("mOpt").checked});$("mErr").textContent=error?error.message:"";if(!error){$("mErr").innerHTML='<span class="okmsg">Saved.</span>';load()}};
     $("out2").onclick=()=>db.auth.signOut();}
 }
@@ -937,7 +939,7 @@ function renderCamSetup(){let o=$("camSetup");if(!o){o=document.createElement("d
 async function setQuality(k){V.q=k;const q=VQ[k];if(V.canvas){V.canvas.width=q.w;V.canvas.height=q.h}
   const t=V.raw&&V.raw.getVideoTracks()[0];if(t)try{await t.applyConstraints({width:{ideal:q.w},height:{ideal:q.h}})}catch(_){}
   applyBitrate();const b=$("vHd");if(b)b.textContent=k==="hd"?"Normal":"HD"}
-function stopCamera(rerender){cancelAnimationFrame(V.raf);if(V.raw)V.raw.getTracks().forEach(t=>t.stop());if(V.out)V.out.getTracks().forEach(t=>t.stop());V.raw=null;V.out=null;V.canvas=null;V.live=false;V.setup=false;
+function stopCamera(rerender){sfuStop();cancelAnimationFrame(V.raf);if(V.raw)V.raw.getTracks().forEach(t=>t.stop());if(V.out)V.out.getTracks().forEach(t=>t.stop());V.raw=null;V.out=null;V.canvas=null;V.live=false;V.setup=false;
   if(V.pc)V.pc.getTransceivers().forEach(t=>{try{t.sender.replaceTrack(null)}catch(_){}});if(rerender)renderScorer()}
 function toggleMute(){V.muted=!V.muted;if(V.raw)V.raw.getAudioTracks().forEach(t=>t.enabled=!V.muted);$("vMute").textContent=V.muted?"Unmute":"Mute"}
 
@@ -983,7 +985,7 @@ async function onSig(p){if(!p||p.from===V.side||p.sid===V.sid)return;
   if(p.t==="answer"&&V.side==="A"){if(!V.pc||p.oid!==V.oid||V.pc.signalingState!=="have-local-offer")return;await V.pc.setRemoteDescription(p.sdp);
     for(const c of V.pending)try{await V.pc.addIceCandidate(c)}catch(_){}V.pending=[];return}
   if(p.t==="ice"){if(p.oid!==V.oid)return;if(V.pc&&V.pc.remoteDescription)try{await V.pc.addIceCandidate(p.c)}catch(_){}else V.pending.push(p.c)}}
-async function goLive(){V.live=true;const sv=$("vSelf");if(sv){sv.srcObject=V.out;sv.play().catch(()=>{})}if(V.pc)await attachLocal();else if(V.side==="B")send({t:"hello"});else if(V.peer)SIGQ=SIGQ.then(makeOffer).catch(()=>{});vidUpdate()}
+async function goLive(){V.live=true;setTimeout(sfuPub,1500);const sv=$("vSelf");if(sv){sv.srcObject=V.out;sv.play().catch(()=>{})}if(V.pc)await attachLocal();else if(V.side==="B")send({t:"hello"});else if(V.peer)SIGQ=SIGQ.then(makeOffer).catch(()=>{});vidUpdate()}
 function nudge(){if(V.ch)V.ch.send({type:"broadcast",event:"state",payload:{}})}
 // front/back camera
 async function switchCam(){if(!V.raw)return;const cur=V.raw.getVideoTracks()[0],set=cur?cur.getSettings():{};let c;
@@ -3061,7 +3063,7 @@ function friendsCard(){const soc=$("trSocial");let c=$("friendsCard");if(!c){c=d
 
 // ---------- 27. Share the site ----------
 (function(){const st=document.createElement("style");st.textContent=`.toast11{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--head);color:var(--head-ink);padding:12px 18px;border-radius:14px;z-index:70;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}`;document.head.appendChild(st)})();
-function toast11(t){const d=document.createElement("div");d.className="toast11";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast11(t,ms){const d=document.createElement("div");d.className="toast11";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
 async function shareSite(){const data={title:"11 Darts",text:"11 Darts: a free online darts league. One match a week from your own board, camera on, all levels.",url:"https://11darts.com/"};
   try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(data.text+" "+data.url);toast11("Link copied. Paste it anywhere.")}catch(_){prompt("Copy this link:",data.url)}}
@@ -3659,6 +3661,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       body+=U3DD(`Your matches left (${todo.reduce((a,x)=>a+x.left,0)})`,`<p class="note">${esc(lf.live.name)} · play everyone twice, any order, by ${lf.end.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}. Arrange them in the WhatsApp <b>Arrangements</b> group.</p>
         ${todo.length?todo.map(x=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(x.p.name)}</span><b>${x.left} to play</b></div>`).join(""):"<p><b>All done. Nice work.</b></p>"}
         ${done.length?`<p class="note" style="margin-top:10px">Finished: ${done.map(x=>esc(x.p.name)).join(", ")}</p>`:""}`,true)}}
+  if(me)body+=unitMainCard();
   if(me&&U3.chat_url&&/^https:\/\/chat\.whatsapp\.com\//.test(U3.chat_url))body+=`<a class="btn" href="${esc(U3.chat_url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:50px;margin:0 0 12px;text-align:center;background:#1F7A4A;color:#fff;border-color:#1F7A4A;text-decoration:none;font-weight:800">💬 Join the 11 EOD&amp;S WhatsApp community</a>`;
   const ONE=unitOne();
   if(U3TAB==="table"&&ONE){const r=unitTable().sort((a,b)=>b.Pts-a.Pts||(b.F-b.A)-(a.F-a.A)||b.F-a.F);
@@ -4080,13 +4083,76 @@ function liveCard(x){const s=liveSum(x),open=LIVE_OPEN===x.id;
     <div class="row" style="justify-content:space-between;align-items:center"><span class="note" style="margin:0">${where}</span><span style="font-weight:800;font-size:13px;letter-spacing:.06em;color:${x.live?"#C8202C":"var(--muted,#888)"}">${x.live?"● LIVE":s.done||x.status!=="scheduled"?"FINISHED":"PAUSED"}</span></div>
     ${s.big&&x.live?`<div style="margin:6px 0;font-weight:800;color:#C8202C">${s.big}</div>`:""}
     ${row("A",x.a)}${row("B",x.b)}
-    <div class="note" style="margin:0">${x.live?`Leg ${s.leg}${s.last?` · last visit ${esc(s.last.p==="A"?x.a:x.b)} ${s.last.s}`:""}`:`Final score ${s.won("A")}–${s.won("B")}`} · first to ${x.first_to||"?"}${open?"":" · tap to follow"}</div>${detail}</div>`}
+    <div class="note" style="margin:0">${x.live?`Leg ${s.leg}${s.last?` · last visit ${esc(s.last.p==="A"?x.a:x.b)} ${s.last.s}`:""}`:`Final score ${s.won("A")}–${s.won("B")}`} · first to ${x.first_to||"?"}${open?"":" · tap to follow"}</div>${x.live&&x.video>0?`<button class="btn" data-watch="${x.id}" style="margin-top:10px;width:100%;font-size:17px;padding:12px">📺 Watch live</button>`:""}${detail}</div>`}
 function renderLive(){const o=$("liveOut");if(!o)return;const live=LIVE.filter(x=>x.live),rest=LIVE.filter(x=>!x.live);
   o.innerHTML=`<div class="card"><h2>🔴 Live now</h2><p class="note">Scores update by themselves every few seconds. Tap a match to follow it throw by throw.${LIVE_AT?` Updated ${new Date(LIVE_AT).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}.`:""}</p></div>
     ${live.length?live.map(liveCard).join(""):`<div class="card"><p>No matches being played right now.</p><p class="note">When a match starts on 11 Darts it appears here.</p></div>`}
     ${rest.length?`<h3 style="margin:4px 4px 0">Just finished</h3>${rest.map(liveCard).join("")}`:""}`;
-  o.querySelectorAll("[data-live]").forEach(c=>c.onclick=e=>{if(e.target.closest("summary,details"))return;const id=+c.dataset.live;LIVE_OPEN=LIVE_OPEN===id?null:id;renderLive()})}
-{const _lvShow=show;show=function(v){const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
+  o.querySelectorAll("[data-watch]").forEach(b=>b.onclick=e=>{e.stopPropagation();watchOpen(+b.dataset.watch)});watchScore();o.querySelectorAll("[data-live]").forEach(c=>c.onclick=e=>{if(e.target.closest("summary,details,[data-watch]"))return;const id=+c.dataset.live;LIVE_OPEN=LIVE_OPEN===id?null:id;renderLive()})}
+// ---------- 48. Spectator video (Cloudflare relay). Player phones send the board picture once (no sound); watchers pull it. ----------
+const SFU_ICE=[{urls:"stun:stun.cloudflare.com:3478"}];
+let SP={pc:null,match:null,beat:null,busy:false,fail:0},WV={pc:null,id:null};
+async function sfuErr(r){try{const j=await r.error.context.json();return j&&j.error}catch(_){return null}}
+async function sfuPub(){if(STATE&&STATE.profile&&STATE.profile.watch_ok===false)return;if(SP.busy||!V.live||!V.out||!V.match||(SP.pc&&SP.match===V.match))return;if(Date.now()-SP.fail<60000)return;
+  const vT=V.out.getVideoTracks()[0];if(!vT)return;SP.busy=true;const mid=V.match;
+  try{const pc=new RTCPeerConnection({iceServers:SFU_ICE,bundlePolicy:"max-bundle"});
+    const tr=pc.addTransceiver(vT,{direction:"sendonly",sendEncodings:[{maxBitrate:450000,maxFramerate:20}]});
+    await pc.setLocalDescription(await pc.createOffer());
+    const r=await db.functions.invoke("sfu",{body:{action:"publish",match_id:mid,sdp:pc.localDescription.sdp,mid:tr.mid}});
+    if(r.error||!r.data||!r.data.answer||V.match!==mid){try{pc.close()}catch(_){}SP.fail=Date.now();return}
+    await pc.setRemoteDescription(r.data.answer);
+    SP.pc=pc;SP.match=mid;clearInterval(SP.beat);
+    SP.beat=setInterval(()=>{if(SP.pc&&SP.match)db.functions.invoke("sfu",{body:{action:"beat",match_id:SP.match}}).catch(()=>{})},25000);
+    pc.onconnectionstatechange=()=>{if(SP.pc===pc&&pc.connectionState==="failed"){sfuStop();SP.fail=0;setTimeout(sfuPub,3000)}};
+    toast11("📺 People on Live now can watch your board camera. Picture only, no sound. You can switch this off in My settings.",7000)}
+  catch(_){SP.fail=Date.now()}finally{SP.busy=false}}
+function sfuStop(){clearInterval(SP.beat);SP.beat=null;const m=SP.match;if(SP.pc){try{SP.pc.close()}catch(_){}}SP.pc=null;SP.match=null;
+  if(m)try{db.functions.invoke("sfu",{body:{action:"stop",match_id:m}}).catch(()=>{})}catch(_){}}
+function watchBox(){let o=$("watchBox");if(o)return o;o=document.createElement("div");o.id="watchBox";o.setAttribute("role","dialog");o.setAttribute("aria-label","Watching a match");
+  o.style.cssText="position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+  o.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;color:#fff"><strong id="wvTitle" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📺 Watching</strong><button class="btn" id="wvClose" style="font-size:17px;padding:10px 16px">✕ Close</button></div>
+  <div id="wvVids" style="flex:1;min-height:0;display:grid;gap:4px;grid-auto-rows:1fr"></div>
+  <div id="wvScore" style="color:#fff;padding:10px 12px 14px;font-size:18px;font-weight:700;text-align:center"></div>
+  <div id="wvMsg" style="color:#ddd;padding:0 12px 14px;text-align:center"></div>`;
+  document.body.appendChild(o);$("wvClose").onclick=watchClose;return o}
+function watchScore(){if(!WV.id)return;const x=(LIVE||[]).find(y=>y.id===WV.id),el=$("wvScore");if(!el)return;if(!x){el.textContent="";return}
+  const s=liveSum(x);$("wvTitle").textContent=`📺 ${x.a||"?"} v ${x.b||"?"}`;
+  el.innerHTML=`${esc(x.a||"?")} <span style="color:#C9A13B">${s.won("A")}</span> · ${x.live?s.rem("A"):""} &nbsp;|&nbsp; ${x.live?s.rem("B"):""} · <span style="color:#C9A13B">${s.won("B")}</span> ${esc(x.b||"?")}`;
+  const vids=$("wvVids");if(vids&&x.video===0&&WV.pc&&!vids.dataset.gone){vids.dataset.gone="1";$("wvMsg").textContent="The camera has stopped. The score keeps updating."}}
+async function watchOpen(id){watchClose();WV.id=id;const o=watchBox();o.hidden=false;document.body.style.overflow="hidden";
+  const msg=$("wvMsg"),vids=$("wvVids");vids.innerHTML="";delete vids.dataset.gone;msg.textContent="Connecting to the camera…";watchScore();
+  try{const r=await db.functions.invoke("sfu",{body:{action:"watch",match_id:id}});
+    if(WV.id!==id)return;
+    if(r.error||!r.data||!r.data.offer){msg.textContent=(await sfuErr(r))||"Couldn't open the camera. Try again in a moment.";return}
+    const pc=new RTCPeerConnection({iceServers:SFU_ICE,bundlePolicy:"max-bundle"});WV.pc=pc;const sides=r.data.sides||{};
+    pc.ontrack=e=>{if(WV.pc!==pc)return;const side=sides[e.transceiver.mid]||"?";const x=(LIVE||[]).find(y=>y.id===id)||{};
+      const w=document.createElement("div");w.style.cssText="position:relative;min-height:0;background:#111";w.dataset.side=side;
+      w.innerHTML=`<video playsinline autoplay muted style="width:100%;height:100%;object-fit:contain;display:block"></video><span style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:6px;font-weight:700">${esc((side==="A"?x.a:side==="B"?x.b:"")||"Board")}</span>`;
+      const v=w.querySelector("video");v.srcObject=new MediaStream([e.track]);v.play().catch(()=>{});
+      [...vids.children].concat([w]).sort((p,q)=>p.dataset.side<q.dataset.side?-1:1).forEach(c=>vids.appendChild(c));
+      vids.style.gridTemplateColumns=vids.children.length>1&&innerWidth>innerHeight?"1fr 1fr":"1fr";msg.textContent=""};
+    pc.onconnectionstatechange=()=>{if(WV.pc!==pc)return;if(pc.connectionState==="failed")msg.textContent="The video connection dropped. Close and tap Watch again."};
+    await pc.setRemoteDescription(r.data.offer);await pc.setLocalDescription(await pc.createAnswer());
+    const a=await db.functions.invoke("sfu",{body:{action:"answer",sessionId:r.data.sessionId,sdp:pc.localDescription.sdp}});
+    if(a.error||!a.data||!a.data.ok)msg.textContent="Couldn't open the camera. Try again in a moment."}
+  catch(_){if(WV.id===id)msg.textContent="Couldn't open the camera. Try again in a moment."}}
+function watchClose(){if(WV.pc){try{WV.pc.close()}catch(_){}}WV.pc=null;WV.id=null;const o=$("watchBox");if(o){o.hidden=true;const v=$("wvVids");if(v)v.innerHTML=""}document.body.style.overflow=""}
+
+// ---------- 49. 11 EOD&S players: one tick to join 11 Darts (no photo, straight into the holding pen) ----------
+let U3MAIN=null,U3MAINU=null;
+function unitMainCard(){if(U3MAINU!==U3.id){U3MAINU=U3.id;U3MAIN=null;db.rpc("v3_unit_main_list",{p_unit:U3.id}).then(({data,error})=>{if(!error){U3MAIN=data||[];if(CUR==="unit")renderUnit()}}).catch(()=>{})}
+  if(!U3MAIN||!U3MAIN.length)return "";const mine=U3MAIN.find(x=>x.mine),n=U3MAIN.filter(x=>x.in).length;
+  const box=x=>x.mine?(x.in?`<span aria-hidden="true" style="width:30px;text-align:center;font-size:22px">✅</span>`:`<input type="checkbox" data-umain="1" aria-label="Join 11 Darts: I understand the rules" style="width:30px;height:30px;margin:0;flex:none">`):`<span style="width:30px;text-align:center;font-size:20px" aria-label="${x.in?"In 11 Darts":"Not yet"}">${x.in?"✅":""}</span>`;
+  return U3DD(mine&&mine.in?"🎯 11 Darts · ✓ You're in":"🎯 Join 11 Darts: more matches",`<p><b>Do you want to join 11 Darts for more matches and tournaments?</b> Tick the box next to your name to say you understand the <a href="#" data-umrules="1">rules</a>. You go straight into the holding pen. No photo or forms needed.</p>
+    <div>${U3MAIN.map(x=>`<label style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;${x.mine?"cursor:pointer":""}">${box(x)}<span style="font-weight:${x.mine?800:500};min-width:0">${esc(x.name)}${x.mine?" (you)":""}</span></label>`).join("")}</div>
+    <p class="note" style="margin-top:8px">${n} of ${U3MAIN.length} already in 11 Darts. Your 11 EOD&amp;S league doesn't change.</p>`,!(mine&&mine.in))}
+document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("[data-umrules]");if(r){e.preventDefault();show("page:rules")}});
+document.addEventListener("change",async e=>{const t=e.target;if(!t.matches||!t.matches("[data-umain]")||!t.checked)return;t.disabled=true;
+  const {data,error}=await db.rpc("v3_unit_join_main",{p_unit:U3.id});
+  if(error){t.checked=false;t.disabled=false;toast11(error.message,5000);return}
+  toast11(data==="already"?"You're already in 11 Darts.":"✅ You're in the 11 Darts holding pen. Welcome!",5000);U3MAINU=null;try{await load()}catch(_){}if(CUR==="unit")renderUnit()});
+
+{const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
 load();
 </script>
