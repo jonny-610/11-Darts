@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-k6Z0JofzeHz6ZMb9TaIexV97W9lGvwzuBRmnmHrCHT4=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-T77F9cw21iFWXlqdP82nISwGwTqDEmOLwhT21zhjG9A=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3596,16 +3596,16 @@ function unitOverview(){
   const left=act.filter(p=>!one||one.ids.has(p.id)).map(p=>{const opp=act.filter(q=>q.id!==p.id&&(one?one.ids.has(q.id):(p.division==null||q.division===p.division)));
     const l=opp.reduce((s,q)=>s+Math.max(0,2-lr.filter(r=>(r.pa===p.id&&r.pb===q.id)||(r.pa===q.id&&r.pb===p.id)).length),0);
     const pl=lr.filter(r=>r.pa===p.id||r.pb===p.id).length;return {p,l,pl}}).filter(x=>x.l>0).sort((a,b)=>b.l-a.l||a.pl-b.pl);
-  const tile=(n,lab,sub,warn)=>`<div style="background:var(--sunk);border-radius:14px;padding:12px 14px;min-width:0;${warn?"box-shadow:inset 0 0 0 2px #A86A00":""}"><div style="font-size:26px;font-weight:800;line-height:1.1">${n}</div><div style="font-weight:700;margin-top:2px">${lab}</div>${sub?`<div class="note" style="margin:2px 0 0">${sub}</div>`:""}</div>`;
+  const tile=(n,lab,sub,warn,go)=>`<${go?`button type="button" data-uov="${go}" aria-label="${lab}: show me"`:"div"} style="all:unset;box-sizing:border-box;display:block;text-align:left;${go?"cursor:pointer;":""}color:inherit;font:inherit;background:var(--sunk);border-radius:14px;padding:12px 14px;min-width:0;${warn?"box-shadow:inset 0 0 0 2px #A86A00":""}"><div style="font-size:26px;font-weight:800;line-height:1.1">${n}</div><div style="font-weight:700;margin-top:2px">${lab}</div>${sub?`<div class="note" style="margin:2px 0 0">${sub}</div>`:""}${go?`<div style="font-weight:700;font-size:14px;margin-top:6px;color:var(--gold,#C9A13B)">Show me ›</div>`:""}</${go?"button":"div"}>`;
   const tiles=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    ${tile(`${linked.length}/${act.length}`,"Signed in",notIn.length?`${notIn.length} still to sign in`:"Everyone's in",notIn.length>0)}
-    ${tile(`${pct}%`,`${live?esc(live.name):"Season"} played`,`${done.length} of ${need} matches${daysLeft!=null?` · ${daysLeft} days left`:""}`,daysLeft!=null&&need&&pct<Math.round(100*(1-daysLeft/((live.weeks||1)*7)))-15)}
-    ${tile(wait.length,"Waiting to confirm",old.length?`${old.length} over 2 days old`:"All recent",old.length>0)}
-    ${tile(dis.length,"Disputes",dis.length?"Sort in Results":"None",dis.length>0)}
-    ${tile(`${s2in} in`,"Season 2",`${s2na} not answered · ${s2out} out`,s2na>0)}
-    ${cup?tile(ce.length,esc(cup.name),`${cr.length} signed in and ready`,ce.length-cr.length>0):tile("–","Cup","None open")}
-    ${tile(camOk==null?"–":`${camOk}/${linked.length}`,"Camera tests passed","",camOk!=null&&camOk<linked.length)}
-    ${tile(newWk,"Joined this week",hold.length?`${hold.length} in the holding pen`:"",hold.length>0)}
+    ${tile(`${linked.length}/${act.length}`,"Signed in",notIn.length?`${notIn.length} still to sign in`:"Everyone's in",notIn.length>0,"admin|#uovNotIn")}
+    ${tile(`${pct}%`,`${live?esc(live.name):"Season"} played`,`${done.length} of ${need} matches${daysLeft!=null?` · ${daysLeft} days left`:""}`,daysLeft!=null&&need&&pct<Math.round(100*(1-daysLeft/((live.weeks||1)*7)))-15,"admin|#uovLeft")}
+    ${tile(wait.length,"Waiting to confirm",old.length?`${old.length} over 2 days old`:"All recent",old.length>0,wait.length?"admin|#uovWait":"")}
+    ${tile(dis.length,"Disputes",dis.length?"Sort in Results":"None",dis.length>0,dis.length?"results|#ur"+dis[0].id:"")}
+    ${tile(`${s2in} in`,"Season 2",`${s2na} not answered · ${s2out} out`,s2na>0,"admin|#uovS2")}
+    ${cup?tile(ce.length,esc(cup.name),`${cr.length} signed in and ready`,ce.length-cr.length>0,"cup|#uCupTick"):tile("–","Cup","None open")}
+    ${tile(camOk==null?"–":`${camOk}/${linked.length}`,"Camera tests passed",camOk!=null&&camOk<linked.length?"See who still needs to test":"",camOk!=null&&camOk<linked.length,"cup|#uCamDet")}
+    ${tile(newWk,"Joined this week",hold.length?`${hold.length} in the holding pen`:"",hold.length>0,"admin|Who joined")}
   </div>`;
   const todo=[];
   if(dis.length)todo.push(`⚖️ ${dis.length} disputed result${dis.length>1?"s":""} to settle (Results tab)`);
@@ -3618,8 +3618,11 @@ function unitOverview(){
   const behind=left.slice(0,6);
   const html=tiles+
     `<h3 style="margin:16px 0 4px">Needs action</h3>${todo.length?todo.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${t}</div>`).join(""):"<p class='note'>Nothing. All good. ✅</p>"}`+
-    `<h3 style="margin:16px 0 4px">Not signed in yet (${notIn.length})</h3>${notIn.length?`<p style="margin:4px 0">${notIn.map(p=>esc(p.name)).join(", ")}</p><button class="btn" id="uovCopy" style="width:100%;margin-top:6px">📋 Copy a chase message for WhatsApp</button>`:"<p class='note'>Everyone is signed in.</p>"}`+
-    `<h3 style="margin:16px 0 4px">Most matches left</h3>${behind.length?behind.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(x.p.name)}${x.p.user_id?"":" <span class='note'>· not signed in</span>"}</span><b>${x.l} left · ${x.pl} played</b></div>`).join(""):"<p class='note'>Nobody behind.</p>"}`;
+    `<h3 id="uovWait" style="margin:16px 0 4px">Waiting to confirm (${wait.length})</h3>${wait.length?wait.slice().sort((x,y)=>new Date(x.created_at||x.match_date)-new Date(y.created_at||y.match_date)).map(r=>{const by=r.submitted_by,whoWait=U3P.find(p=>p.user_id&&p.user_id===by);const other=whoWait?(whoWait.id===r.pa?r.pb:r.pa):null;const age=Math.floor((now-new Date(r.created_at||r.match_date).getTime())/day);
+      return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(U3PN(r.pa))}</b> ${r.legs_a}–${r.legs_b} <b>${esc(U3PN(r.pb))}</b><div class="note" style="margin:2px 0 0">${age>2?"⏳ ":""}Entered ${age===0?"today":age===1?"yesterday":age+" days ago"}${other?` · waiting for <b>${esc(U3PN(other))}</b> to confirm`:""}</div></div>`}).join(""):"<p class='note'>Nothing waiting.</p>"}`+
+    `<h3 id="uovS2" style="margin:16px 0 4px">Season 2: not answered (${s2na})</h3>${s2na?`<p style="margin:4px 0">${act.filter(p=>!ans(p.id)).map(p=>esc(p.name)).join(", ")}</p>`:"<p class='note'>Everyone has answered.</p>"}${s2out?`<p class="note" style="margin:4px 0">Said they're out: ${U3P.filter(p=>ans(p.id)==="out").map(p=>esc(p.name)).join(", ")}</p>`:""}`+
+    `<h3 id="uovNotIn" style="margin:16px 0 4px">Not signed in yet (${notIn.length})</h3>${notIn.length?`<p style="margin:4px 0">${notIn.map(p=>esc(p.name)).join(", ")}</p><button class="btn" id="uovCopy" style="width:100%;margin-top:6px">📋 Copy a chase message for WhatsApp</button>`:"<p class='note'>Everyone is signed in.</p>"}`+
+    `<h3 id="uovLeft" style="margin:16px 0 4px">Most matches left</h3>${behind.length?behind.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(x.p.name)}${x.p.user_id?"":" <span class='note'>· not signed in</span>"}</span><b>${x.l} left · ${x.pl} played</b></div>`).join(""):"<p class='note'>Nobody behind.</p>"}`;
   setTimeout(()=>{const b=$("uovCopy");if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast11("Copied. Paste it into WhatsApp.")}catch(e){prompt("Copy this:",msg)}}},0);
   return U3DD("📊 League overview",html,true)}
 function unitHonours(){const live=U3SEA.find(x=>x.status==="live")||U3SEA[0];
@@ -3674,7 +3677,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       ${r.map((x,i)=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td>${i+1}</td><td style="text-align:left">${esc(x.p.name)}${x.adj?` <span class="note" title="Points adjusted by the admins">(${x.adj>0?"+":""}${x.adj} pts)</span>`:""}${x.p.status!=="Active"?' <span class="note">('+esc(x.p.status.toLowerCase())+')</span>':""}</td><td>${x.P}</td><td>${x.W}</td><td>${x.D}</td><td>${x.L}</td><td>${x.F-x.A>0?"+":""}${x.F-x.A}</td><td>${x.av.length?(x.av.reduce((s,v)=>s+v,0)/x.av.length).toFixed(1):"–"}</td><td><b>${x.Pts}</b></td></tr>`).join("")}</table></div>`,!me||me.division===dv||me.division==null)}).join("");
     body+=unitHonours()}
   else if(U3TAB==="results"){body+=`<div class="card"><h2>Results</h2>${U3R.length?U3R.map(r=>{const mine=me&&(r.pa===me.id||r.pb===me.id),toMe=mine&&!r.confirmed_at&&!r.disputed&&r.submitted_by!==me.id;
-      return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(U3PN(r.pa))}</b> ${r.legs_a}–${r.legs_b} <b>${esc(U3PN(r.pb))}</b><div class="note">${r.match_date||""} · ${r.disputed?"⚠ Disputed":r.confirmed_at?"✓ Confirmed":"Waiting for the other player to confirm"}</div>
+      return `<div id="ur${r.id}" style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(U3PN(r.pa))}</b> ${r.legs_a}–${r.legs_b} <b>${esc(U3PN(r.pb))}</b><div class="note">${r.match_date||""} · ${r.disputed?"⚠ Disputed":r.confirmed_at?"✓ Confirmed":"Waiting for the other player to confirm"}</div>
       ${U3PF.includes(r.id)?`<button class="btn" data-upf="${r.id}" style="margin-top:6px">📷 See the screenshot</button><div id="upfBox${r.id}"></div>`:""}${toMe?`<div class="row" style="margin-top:6px"><button class="btn primary" data-uok="${r.id}">Confirm</button><button class="btn" data-uno="${r.id}">That's wrong</button></div>`:""}</div>`}).join(""):"<p>No results yet.</p>"}</div>`}
   else if(U3TAB==="enter"&&me&&me.status!=="Active"){body+=`<div class="card"><h2>Enter a result</h2><p>You're in the holding pen. An admin will add you to the league, then you can enter results.</p></div>`}
   else if(U3TAB==="enter"){const lfp=unitLeft(me),canPlay=U3P.filter(p=>me&&p.id!==me.id&&p.status==="Active"&&(!lfp||lfp.rows.some(x=>x.p.id===p.id&&x.left>0)));
@@ -3698,11 +3701,11 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       return `<div class="card"><h2>🏆 ${esc(t.name)}</h2><p>${t.starts_at?new Date(t.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""} · ${ent.length} entered</p>
       ${(()=>{const list=U3P.filter(p=>p.status!=="Withdrawn").map(p=>({p,e:ent.some(x=>x.player_id===p.id),s:!!p.user_id})).sort((x,y)=>(y.e&&y.s)-(x.e&&x.s)||y.e-x.e||y.s-x.s||x.p.name.localeCompare(y.p.name));
         const ready=list.filter(x=>x.e&&x.s).length,tk=v=>v?'<span style="color:#1F7A4A;font-weight:800;font-size:18px">✓</span>':'';
-        return `<p style="margin:6px 0"><b>${ready} ready for the draw</b> <span class="note">(entered and signed in)</span></p><div class="tw"><table><tr><th style="text-align:left">Player</th><th>Entered</th><th>Signed in</th></tr>${list.map(x=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td style="text-align:left">${esc(x.p.name)}${x.e&&x.s?" 🎯":""}</td><td>${tk(x.e)}</td><td>${tk(x.s)}</td></tr>`).join("")}</table></div><p class="note" style="margin-top:6px">🎯 = in the draw. Entered but not signed in? Use the join link before 14:00 or you're left out.</p>`})()}
+        return `<p id="uCupTick" style="margin:6px 0"><b>${ready} ready for the draw</b> <span class="note">(entered and signed in)</span></p><div class="tw"><table><tr><th style="text-align:left">Player</th><th>Entered</th><th>Signed in</th></tr>${list.map(x=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td style="text-align:left">${esc(x.p.name)}${x.e&&x.s?" 🎯":""}</td><td>${tk(x.e)}</td><td>${tk(x.s)}</td></tr>`).join("")}</table></div><p class="note" style="margin-top:6px">🎯 = in the draw. Entered but not signed in? Use the join link before 14:00 or you're left out.</p>`})()}
       <p>Groups of 4 drawn at random, everyone plays everyone in their group, first to 2, 14:00 to 16:00. <b>Top 2 in each group go through</b>, then the knockout draw is random. Quarters and semis first to 3, final first to 4. Played online on 11 Darts, each on your own phone with video. <b>The final score on the scorer is the result.</b></p>
       <p class="note"><b>To be in the draw you must open the join link and pick your name before 14:00.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn" data-golive="1">🔴 Live scores</button>${me?`<button class="btn" data-camtest="1">📷 Test my camera</button>`:""}</div>
-      ${U3ROLE==="admin"&&U3CAM?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
+      ${U3ROLE==="admin"&&U3CAM?`<details id="uCamDet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
         ${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id)||{};const c=U3CAM[p.user_id];return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(U3PN(e.player_id))}: ${!p.user_id?"<span class='note'>not signed in yet</span>":!c?"<span class='note'>not tested yet</span>":(c.camera&&(c.relay||c.direct))?"✅ passed"+(c.relay?"":" <span class='note'>(no relay)</span>"):"❌ "+(c.camera?"connection":"camera")+" problem"}</div>`}).join("")}</details>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
     body+=unitOverview();
@@ -3757,7 +3760,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
   o.innerHTML=`<div class="card" style="padding-bottom:10px"><h2 style="margin:0">${esc(U3.name)}</h2><p class="note" style="margin:4px 0 10px">🔒 Private · only members can see this</p>
     <div class="chips">${tabs.map(([k,l])=>`<button class="chip" data-utab="${k}" aria-pressed="${U3TAB===k}">${l}</button>`).join("")}</div></div>${body}`;
   const busy=async(fn)=>{try{await fn()}catch(e){toast11(e.message||String(e))}};
-  o.querySelectorAll("[data-utab]").forEach(b=>b.onclick=()=>{U3TAB=b.dataset.utab;renderUnit()});
+  o.querySelectorAll("[data-utab]").forEach(b=>b.onclick=()=>{U3TAB=b.dataset.utab;renderUnit()});o.querySelectorAll("[data-uov]").forEach(b=>b.onclick=()=>uovGo(b.dataset.uov));
   o.querySelectorAll("[data-uclaim]").forEach(b=>b.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_claim",{p_player:+b.dataset.uclaim});if(error)throw error;toast11("Sent to the admins to approve.");await unitLoad();renderUnit()}));
   const nw=$("uNew");if(nw)nw.onclick=()=>busy(async()=>{const {error}=await db.rpc("v3_unit_new_player",{p_unit:U3.id});if(error)throw error;await unitLoad();renderUnit()});
   o.querySelectorAll("[data-uok],[data-uno]").forEach(b=>b.onclick=()=>busy(async()=>{const ok=!!b.dataset.uok;let note=null;if(!ok){note="Score is wrong"}
@@ -4151,6 +4154,14 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.matches||!t.
   const {data,error}=await db.rpc("v3_unit_join_main",{p_unit:U3.id});
   if(error){t.checked=false;t.disabled=false;toast11(error.message,5000);return}
   toast11(data==="already"?"You're already in 11 Darts.":"✅ You're in the 11 Darts holding pen. Welcome!",5000);U3MAINU=null;try{await load()}catch(_){}if(CUR==="unit")renderUnit()});
+
+// ---------- 50. League overview tiles: tap to jump to what they're counting ----------
+function uovGo(t){const [tab,sel]=t.split("|");if(tab&&tab!==U3TAB){U3TAB=tab;renderUnit()}
+  setTimeout(()=>{const o=$("unitOut");if(!o)return;let el=sel&&sel[0]==="#"?o.querySelector(sel):sel?[...o.querySelectorAll("summary,h2,h3")].find(s=>s.textContent.includes(sel)):null;
+    if(!el){window.scrollTo(0,0);return}
+    let d=el.tagName==="DETAILS"?el:el.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}
+    el.style.scrollMarginTop="90px";el.scrollIntoView({behavior:"smooth",block:"start"});
+    const box=el.tagName==="H3"||el.tagName==="SUMMARY"||el.tagName==="H2"?el:el;box.style.transition="background .6s";box.style.background="rgba(201,161,59,.35)";box.style.borderRadius="8px";setTimeout(()=>{box.style.background=""},1600)},60)}
 
 {const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
