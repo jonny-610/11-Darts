@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-/IBMkTBhMjjdelpLxVO1I7cpGvEyY+FS/ZDIpCy9Zhc=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-QOgTy7AiaI6/IO+8+54gmglmj7KGgmx33WMtelCZYpc=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -383,7 +383,7 @@ const isMemberData=()=>!!(STATE&&["placement","active"].includes(STATE.profile.s
 const pl=n=>n+(n===1?" player":" players");
 const isMember=()=>!!(STATE&&["placement","active"].includes(STATE.profile.status));
 
-function show(v){if(!isMember()&&!["home","profile","unit","settings","notif"].includes(v))v="home";if(v==="notif"&&!ME)v="home";if(v==="notif"){notifSec();try{notesCard();pushCard();emailCard()}catch(_){}}if(v!=="scorer")stopPoll();CUR=v;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
+function show(v){if(!isMember()&&!["home","profile","unit","settings","notif","live"].includes(v))v="home";if(v==="live"&&!ME)v="home";if(v==="notif"&&!ME)v="home";if(v==="notif"){notifSec();try{notesCard();pushCard();emailCard()}catch(_){}}if(v!=="scorer")stopPoll();CUR=v;document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v||(v==="division"&&b.dataset.v==="tables")||(v==="scorer"&&b.dataset.v==="play")||(v==="profile"&&PROF!==(ME&&ME.id)&&b.dataset.v==="home")||(v==="profile"&&ME&&PROF===ME.id&&b.dataset.v==="me"))));
   window.scrollTo(0,0);render()}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -3698,7 +3698,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
         return `<p style="margin:6px 0"><b>${ready} ready for the draw</b> <span class="note">(entered and signed in)</span></p><div class="tw"><table><tr><th style="text-align:left">Player</th><th>Entered</th><th>Signed in</th></tr>${list.map(x=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td style="text-align:left">${esc(x.p.name)}${x.e&&x.s?" 🎯":""}</td><td>${tk(x.e)}</td><td>${tk(x.s)}</td></tr>`).join("")}</table></div><p class="note" style="margin-top:6px">🎯 = in the draw. Entered but not signed in? Use the join link before 14:00 or you're left out.</p>`})()}
       <p>Groups of 4 drawn at random, everyone plays everyone in their group, first to 2, 14:00 to 16:00. Top 2 go through. Quarters and semis first to 3, final first to 4. Played online on 11 Darts, each on your own phone with video.</p>
       <p class="note"><b>To be in the draw you must open the join link and pick your name before 14:00.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}${me?`<button class="btn" data-camtest="1">📷 Test my camera</button>`:""}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn" data-golive="1">🔴 Live scores</button>${me?`<button class="btn" data-camtest="1">📷 Test my camera</button>`:""}</div>
       ${U3ROLE==="admin"&&U3CAM?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
         ${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id)||{};const c=U3CAM[p.user_id];return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(U3PN(e.player_id))}: ${!p.user_id?"<span class='note'>not signed in yet</span>":!c?"<span class='note'>not tested yet</span>":(c.camera&&(c.relay||c.direct))?"✅ passed"+(c.relay?"":" <span class='note'>(no relay)</span>"):"❌ "+(c.camera?"connection":"camera")+" problem"}</div>`}).join("")}</details>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
@@ -3776,6 +3776,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
   o.querySelectorAll("[data-umlink]").forEach(b=>b.onclick=()=>busy(async()=>{const u=b.dataset.umlink,v=$("umP"+u).value,d=$("umD"+u).value;b.disabled=true;
     const {data,error}=await db.rpc("v3_unit_admin_link",{p_unit:U3.id,p_user:u,p_player:v==="new"?null:+v,p_div:d?+d:null});b.disabled=false;if(error)throw error;toast11("Linked as "+data+".");await unitLoad();renderUnit()}));
   o.querySelectorAll("[data-umdiv]").forEach(b=>b.onclick=()=>busy(async()=>{const id=b.dataset.umdiv,d=$("umDiv"+id).value;const {error}=await db.rpc("v3_unit_admin_division",{p_player:+id,p_div:d?+d:null});if(error)throw error;toast11("Division saved.");await unitLoad();renderUnit()}));
+  o.querySelectorAll("[data-golive]").forEach(b=>b.onclick=()=>show("live"));
   o.querySelectorAll("[data-uinv]").forEach(b=>b.onclick=()=>{const p=U3P.find(x=>x.id===+b.dataset.uinv);if(p)copyText(unitInvite(p.name))});
   o.querySelectorAll("[data-urm]").forEach(b=>b.onclick=()=>busy(async()=>{const p=U3P.find(x=>x.id===+b.dataset.urm);if(!p)return;
     if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=`Tap again to remove ${p.name}`;b.style.background="#A3262A";b.style.color="#fff";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="Remove from league";b.style.background="";b.style.color="#A3262A"}},5000);return}
@@ -3915,7 +3916,7 @@ async function setSave(){const off=NGROUPS.map(([k])=>k).filter(k=>{const c=$("n
 renderSettings();
 
 // ===================== 43 Menu: grouped like an app (profile on top, Play / My leagues / Community / Me) =====================
-const OM_SEC=[["PLAY",{home:["home","Home"],play:["play","Play now"],friendlies:["hand","Friendlies"],training:["target","Training and The Punisher"],tourn:["cup","Cups and tournaments"]}],
+const OM_SEC=[["PLAY",{home:["home","Home"],play:["play","Play now"],friendlies:["hand","Friendlies"],training:["target","Training and The Punisher"],tourn:["cup","Cups and tournaments"],live:["target","🔴 Live now"]}],
   ["MY LEAGUES",{tables:["table","11 Darts league"],unit:["lock",null]}],
   ["COMMUNITY",{friends:["hand","Friends and players"],discord:["chat","Our Discord"],share:["share","Invite a mate"]}],
   ["ME",{progress:["chart","My stats"],notes:["bell","Notifications"],settings:["gear","Settings"],staff:["shield",null],how:["help","How it works"],help:["help","Help"],appcheck:["phone",null],report:["flag",null],"page:rules":["flag","Rules"],"page:support":["chat","Help and support"],"page:legal":["doc","Terms and privacy"],"page:accessibility":["eye","Accessibility"],signin:["user","Sign in or join"],out:["out","Sign out"]}]];
@@ -4051,6 +4052,41 @@ async function recentJoinsCard(c){const busy=async(fn)=>{try{await fn()}catch(e)
   d.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>busy(async()=>{const id=b.dataset.mv,uid=+$("mvU_"+id).value,pv=$("mvP_"+id).value;
     const {data,error}=await db.rpc("v2_move_to_unit",{p_user:id,p_unit:uid,p_player:pv?+pv:null});if(error)throw error;toast11(`Moved. They're in as ${data}.`);await recentJoinsCard(c)}));
   d.querySelectorAll('select[id^="mvU_"]').forEach(sel=>sel.onchange=()=>{const id=sel.id.slice(4),u=units.find(x=>x.id===+sel.value),ps=$("mvP_"+id);ps.innerHTML=`<option value="">➕ New player</option>`+u.free.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")})}
+
+// ---------- 47. Live now: live scores of every match in progress ----------
+{const sec=document.createElement("section");sec.id="v-live";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="liveOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
+let LIVE=[],LIVE_OPEN=null,LIVE_T=null,LIVE_AT=0;
+async function liveFetch(){const {data,error}=await db.rpc("v2_live_now");if(!error){LIVE=data||[];LIVE_AT=Date.now()}if(CUR==="live")renderLive()}
+function liveLoop(){clearInterval(LIVE_T);LIVE_T=setInterval(()=>{if(CUR!=="live"){clearInterval(LIVE_T);LIVE_T=null;return}if(document.visibilityState==="visible")liveFetch()},3000)}
+function liveSum(x){const st=x.state||{legs:[]},L=st.legs&&st.legs.length?st.legs[st.legs.length-1]:{visits:[],starter:"A"};
+  const rem=p=>(x.start||501)-(L.visits||[]).filter(v=>v.p===p).reduce((s,v)=>s+(+v.s||0),0);
+  const won=p=>{if(st.set_legs){try{return setScore(st)[p==="A"?"sa":"sb"]}catch(_){}}return (st.legs||[]).filter(l=>l.winner===p).length};
+  let sc={A:0,B:0},dt={A:0,B:0};(st.legs||[]).forEach(l=>(l.visits||[]).forEach(v=>{sc[v.p]+=(+v.s||0);dt[v.p]+=v.co?+v.co:3}));
+  const n=(L.visits||[]).length,turn=L.winner?null:(n%2===0?L.starter:(L.starter==="A"?"B":"A"));
+  const last=(L.visits||[])[n-1]||null;let big=null;
+  for(const l of (st.legs||[]).slice(-1))for(const v of (l.visits||[]).slice(-2)){if(+v.s===180)big="🔥 180!";else if(v.co&&+v.s>=100)big=`💯 ${v.s} checkout!`}
+  return {L,rem,won,avg:p=>dt[p]?(sc[p]/dt[p]*3).toFixed(1):"–",turn,last,big,leg:(st.legs||[]).length,done:!!st.done}}
+function liveCard(x){const s=liveSum(x),open=LIVE_OPEN===x.id;
+  const row=(p,name)=>`<div style="display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;padding:8px 0">
+    <span aria-hidden="true">${x.live&&s.turn===p?"🎯":""}</span><span style="font-weight:${s.turn===p?800:600};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name||"?")}</span>
+    <span style="font-size:28px;font-weight:800;min-width:64px;text-align:right">${x.live?s.rem(p):""}</span><span style="font-size:22px;font-weight:800;min-width:34px;text-align:right;color:var(--gold,#C9A13B)">${s.won(p)}</span></div>`;
+  const where=[x.tourn?esc(x.tourn):x.kind==="league"?"League":"Friendly",x.stage?esc(x.stage)+(x.grp?" "+esc(x.grp):""):""].filter(Boolean).join(" · ");
+  let detail="";
+  if(open){const st=x.state||{legs:[]};detail=`<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
+    <div class="row" style="justify-content:space-between"><span class="note">3-dart avg</span><span><b>${s.avg("A")}</b> v <b>${s.avg("B")}</b></span></div>
+    ${(st.legs||[]).map((l,i)=>{let ra=x.start||501,rb=x.start||501;return `<details ${i===st.legs.length-1?"open":""} style="margin-top:6px"><summary style="cursor:pointer">Leg ${i+1}${l.winner?` · won by ${esc(l.winner==="A"?x.a:x.b)}`:""}</summary>
+      <div class="tw"><table><tr><th style="text-align:left">${esc(x.a||"")}</th><th>Left</th><th style="text-align:left">${esc(x.b||"")}</th><th>Left</th></tr>${(()=>{const rows=[];let cur=null;(l.visits||[]).forEach(v=>{if(v.p==="A"){ra-=(+v.s||0);cur={a:v.s,ra};rows.push(cur)}else{rb-=(+v.s||0);if(cur&&cur.b===undefined){cur.b=v.s;cur.rb=rb}else rows.push({b:v.s,rb})}});return rows.map(r=>`<tr><td style="text-align:left">${r.a??""}</td><td>${r.ra??""}</td><td style="text-align:left">${r.b??""}</td><td>${r.rb??""}</td></tr>`).join("")})()}</table></div></details>`}).join("")}</div>`}
+  return `<div class="card" data-live="${x.id}" style="cursor:pointer${x.live?";box-shadow:inset 0 0 0 2px #C8202C":""}">
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="note" style="margin:0">${where}</span><span style="font-weight:800;font-size:13px;letter-spacing:.06em;color:${x.live?"#C8202C":"var(--muted,#888)"}">${x.live?"● LIVE":s.done||x.status!=="scheduled"?"FINISHED":"PAUSED"}</span></div>
+    ${s.big&&x.live?`<div style="margin:6px 0;font-weight:800;color:#C8202C">${s.big}</div>`:""}
+    ${row("A",x.a)}${row("B",x.b)}
+    <div class="note" style="margin:0">${x.live?`Leg ${s.leg}${s.last?` · last visit ${esc(s.last.p==="A"?x.a:x.b)} ${s.last.s}`:""}`:`Final score ${s.won("A")}–${s.won("B")}`} · first to ${x.first_to||"?"}${open?"":" · tap to follow"}</div>${detail}</div>`}
+function renderLive(){const o=$("liveOut");if(!o)return;const live=LIVE.filter(x=>x.live),rest=LIVE.filter(x=>!x.live);
+  o.innerHTML=`<div class="card"><h2>🔴 Live now</h2><p class="note">Scores update by themselves every few seconds. Tap a match to follow it throw by throw.${LIVE_AT?` Updated ${new Date(LIVE_AT).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}.`:""}</p></div>
+    ${live.length?live.map(liveCard).join(""):`<div class="card"><p>No matches being played right now.</p><p class="note">When a match starts on 11 Darts it appears here.</p></div>`}
+    ${rest.length?`<h3 style="margin:4px 4px 0">Just finished</h3>${rest.map(liveCard).join("")}`:""}`;
+  o.querySelectorAll("[data-live]").forEach(c=>c.onclick=e=>{if(e.target.closest("summary,details"))return;const id=+c.dataset.live;LIVE_OPEN=LIVE_OPEN===id?null:id;renderLive()})}
+{const _lvShow=show;show=function(v){const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
 load();
 </script>
