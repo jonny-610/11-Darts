@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-IvfHftalO+qNZAznK7b1UfNcJQILoA2PJBLI92ooByc=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-ag16QM/ITrQvWMLGEGczNgbyjTkn+cDgdWdaWzJy5Nw=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3706,7 +3706,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
         return `<p id="uCupTick" style="margin:6px 0"><b>${ready} ready for the draw</b> <span class="note">(entered and signed in)</span></p><div class="tw"><table><tr><th style="text-align:left">Player</th><th>Entered</th><th>Signed in</th></tr>${list.map(x=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td style="text-align:left">${esc(x.p.name)}${x.e&&x.s?" 🎯":""}</td><td>${tk(x.e)}</td><td>${tk(x.s)}</td></tr>`).join("")}</table></div><p class="note" style="margin-top:6px">🎯 = in the draw. Entered but not signed in? Use the join link before 13:50 or you're left out.</p>`})()}
       <p>Groups of 3 drawn at random at 13:50. Everyone plays everyone in their group once, <b>best of 5</b> (first to 3). <b>Top 2 in each group go through</b> to a random knockout draw. Quarter-finals best of 5, <b>semi-finals and final best of 7</b> (first to 4). Your match pops up when it's your turn: tap I'm ready, then spin the wheel to see who throws first. <b>Once one player is ready, the other has 5 minutes to tap ready or loses that match.</b> When the groups finish, everyone gets 5 minutes' notice before the knockouts. Played online on 11 Darts, each on your own phone with video. <b>The final score on the scorer is the result.</b></p>
       <p class="note"><b>To be in the draw you must open the join link and pick your name before 13:50.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn primary" data-golive="1">🏟️ Holding area: live scores and who's waiting</button>${me?`<button class="btn" data-camtest="1">📷 Test my camera</button><button class="btn" data-bcsetup="1">📲 Second phone as board camera</button>`:""}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn primary" data-golive="1">🏟️ Holding area: live scores and who's waiting</button>${U3ROLE==="admin"&&t.t_id?`<button class="btn" data-cupctl="${t.t_id}">🛠️ Cup control (admins)</button>`:""}${me?`<button class="btn" data-camtest="1">📷 Test my camera</button><button class="btn" data-bcsetup="1">📲 Second phone as board camera</button>`:""}</div>
       ${U3ROLE==="admin"&&U3CAM?`<details id="uCamDet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
         ${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id)||{};const c=U3CAM[p.user_id];return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(U3PN(e.player_id))}: ${!p.user_id?"<span class='note'>not signed in yet</span>":!c?"<span class='note'>not tested yet</span>":(c.camera&&(c.relay||c.direct))?"✅ passed"+(c.relay?"":" <span class='note'>(no relay)</span>"):"❌ "+(c.camera?"connection":"camera")+" problem"}</div>`}).join("")}</details>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
@@ -4098,7 +4098,7 @@ function renderLive(){const o=$("liveOut");if(!o)return;const live=LIVE.filter(x
 const SFU_ICE=[{urls:"stun:stun.cloudflare.com:3478"}];
 let SP={pc:null,match:null,beat:null,busy:false,fail:0},WV={pc:null,id:null};
 async function sfuErr(r){try{const j=await r.error.context.json();return j&&j.error}catch(_){return null}}
-async function sfuPub(){if(STATE&&STATE.profile&&STATE.profile.watch_ok===false)return;if(SP.busy||!V.live||!V.out||!V.match||(SP.pc&&SP.match===V.match))return;if(Date.now()-SP.fail<60000)return;
+async function sfuPub(){if(STATE&&STATE.profile&&(STATE.profile.watch_ok===false||!STATE.profile.watch_asked_at))return;if(SP.busy||!V.live||!V.out||!V.match||(SP.pc&&SP.match===V.match))return;if(Date.now()-SP.fail<60000)return;
   const vT=V.out.getVideoTracks()[0];if(!vT)return;SP.busy=true;const mid=V.match;
   try{const pc=new RTCPeerConnection({iceServers:SFU_ICE,bundlePolicy:"max-bundle"});
     const tr=pc.addTransceiver(vT,{direction:"sendonly",sendEncodings:[{maxBitrate:450000,maxFramerate:20}]});
@@ -4292,6 +4292,67 @@ function cupGate(){if(!CUPN||!CUPN.order)return;const cur=(CUPN.mode==="call"||C
       if(!later&&n)n.remove()})})}
 {const _rp2=renderPlay;renderPlay=function(){const r=_rp2.apply(this,arguments);try{cupGate()}catch(_){}return r}}
 {const _rt2=renderTourn;renderTourn=function(){const r=_rt2.apply(this,arguments);try{cupGate()}catch(_){}return r}}
+
+// ---------- 56. Ask Cup players once about live viewing of their camera ----------
+let WASKED=false;
+async function watchAsk(){if(WASKED||!ME||$("watchAsk"))return;let r;try{r=await db.rpc("v3_cup_ask_watch")}catch(_){return}if(!r||r.error||!r.data)return;WASKED=true;
+  const o=document.createElement("div");o.id="watchAsk";o.className="reppop";o.style.zIndex="90";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Live viewing");
+  o.innerHTML=`<div class="card" style="text-align:center"><h2>📺 Live viewing</h2><p style="font-size:18px">During <b>${esc(r.data.tname)}</b>, can other players and admins <b>watch your board camera</b> on the Live page?</p>
+    <p class="note">Picture only, never sound. Only while you're playing a Cup match. You can change this any time in Settings.</p>
+    <button class="btn primary" id="waYes" style="width:100%;min-height:58px;font-size:19px;margin-top:6px">✅ Yes, they can watch</button>
+    <button class="btn" id="waNo" style="width:100%;min-height:52px;margin-top:10px">🔒 No, keep it private</button></div>`;
+  document.body.appendChild(o);const ans=async ok=>{const {error}=await db.rpc("v2_set_watch",{p_ok:ok});if(error){toast11(error.message,5000);return}
+    if(STATE&&STATE.profile){STATE.profile.watch_ok=ok;STATE.profile.watch_asked_at=new Date().toISOString()}o.remove();toast11(ok?"Thanks. People can watch your board during Cup matches.":"Got it. Your camera stays private.",4500)};
+  $("waYes").onclick=()=>ans(true);$("waNo").onclick=()=>ans(false)}
+setTimeout(watchAsk,6000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(watchAsk,1500)});
+
+// ---------- 57. Cup control: admin view of one Cup (players, cameras, matches, scores, watch, nudge, set result) ----------
+let CTL={tid:null,d:null,t:null,form:null};
+function cupCtlOpen(tid){CTL.tid=tid;CTL.form=null;let o=$("cupCtl");if(!o){o=document.createElement("div");o.id="cupCtl";o.setAttribute("role","dialog");o.setAttribute("aria-label","Cup control");
+    o.style.cssText="position:fixed;inset:0;z-index:79;background:var(--bg,#0f1a14);overflow:auto;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))";
+    o.innerHTML=`<div style="max-width:760px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🛠️ Cup control</h2><button class="btn" id="ctlClose" style="min-height:48px">✕ Close</button></div><div id="ctlOut" style="display:grid;gap:14px"><div class="card"><p>Loading…</p></div></div></div>`;
+    document.body.appendChild(o);try{const bg=getComputedStyle(document.body).backgroundColor;o.style.background=bg&&bg!=="rgba(0, 0, 0, 0)"?bg:getComputedStyle(document.documentElement).backgroundColor||"#fff"}catch(_){}$("ctlClose").onclick=cupCtlClose}
+  o.hidden=false;document.body.style.overflow="hidden";cupCtlTick()}
+function cupCtlClose(){clearTimeout(CTL.t);CTL.tid=null;const o=$("cupCtl");if(o)o.remove();document.body.style.overflow=""}
+async function cupCtlTick(){clearTimeout(CTL.t);if(!CTL.tid)return;
+  try{const [c,l,lb]=await Promise.all([db.rpc("v3_cup_control",{p_tid:CTL.tid}),db.rpc("v2_live_now"),db.rpc("v3_cup_lobby")]);
+    if(c.error){$("ctlOut").innerHTML=`<div class="card"><p class="err">${esc(c.error.message)}</p></div>`;return}
+    CTL.d=c.data;if(!l.error)LIVE=l.data||[];if(!lb.error)LOBBY=lb.data||[];
+    const a=document.activeElement;if(!(a&&a.closest&&a.closest(".ctlForm")))cupCtlRender()}catch(e){console.warn(e)}
+  CTL.t=setTimeout(cupCtlTick,4000)}
+function cupCtlRender(){const d=CTL.d,o=$("ctlOut");if(!d||!o)return;const hm=x=>new Date(x).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  const st=d.status==="open"?`Not started. Draw at <b>${hm(new Date(d.starts).getTime()-10*60000)}</b>.`:d.status==="groups"?(d.ko_at?`Groups done. Knockouts at <b>${hm(d.ko_at)}</b>.`:"Group stage."):d.status==="knockout"?"Knockouts.":d.champion?`🏆 Champion: <b>${esc(d.champion)}</b>`:esc(d.status);
+  const P=d.players||[],on=P.filter(p=>p.online).length,yes=P.filter(p=>p.watch===true).length,ask=P.filter(p=>p.watch==null).length;
+  const cam=w=>w===true?"✅":w===false?"🔒":"❓";
+  const players=`<div class="card"><h3 style="margin-top:0">Players (${P.length})</h3><p class="note" style="margin-top:0">🟢 ${on} online now · 📺 ${yes} agreed to live viewing · ❓ ${ask} not answered yet</p>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px"><tr class="note"><td style="text-align:left">Player</td><td>Online</td><td>Camera</td><td>Played</td><td>Won</td><td>Left</td></tr>
+    ${P.map(p=>`<tr style="border-top:1px solid var(--line)"><td style="text-align:left;padding:7px 0">${esc(p.name)}</td><td style="text-align:center">${p.online?"🟢":`<span class="note">${p.seen?hm(p.seen):"–"}</span>`}</td><td style="text-align:center">${cam(p.watch)}</td><td style="text-align:center">${p.pl}</td><td style="text-align:center">${p.won}</td><td style="text-align:center">${p.left}</td></tr>`).join("")}</table></div>
+    <p class="note">Camera: ✅ agreed to live viewing · 🔒 said no · ❓ not asked yet (they're asked when they open 11 Darts).</p></div>`;
+  const M=d.matches||[],where=m=>m.stage==="Group"?`Group ${m.grp}`:esc(m.stage||"");
+  const live=m=>LIVE.find(x=>x.id===m.id);
+  const setForm=m=>CTL.form===m.id?`<div class="ctlForm row" style="margin-top:8px;align-items:end;gap:8px"><label class="f" style="min-width:0">${esc(m.a)}<select id="ctlA">${Array.from({length:m.first_to+1},(_,i)=>`<option>${i}</option>`).join("")}</select></label><label class="f" style="min-width:0">${esc(m.b)}<select id="ctlB">${Array.from({length:m.first_to+1},(_,i)=>`<option>${i}</option>`).join("")}</select></label><button class="btn primary" data-ctlsave="${m.id}">Save result</button><button class="btn" data-ctlcancel="1">Cancel</button></div><p class="note">The winner needs ${m.first_to} legs. Use this if a match was played but got stuck, or for a ruling.</p>`:"";
+  const row=(m,nudge=true)=>{const x=live(m);let sc="";if(x){const s=liveSum(x);sc=` · <b>${s.won("A")}–${s.won("B")}</b> legs · ${s.rem("A")} / ${s.rem("B")} left`}
+    return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div><b>${esc(m.a)}</b> v <b>${esc(m.b)}</b> <span class="note">${where(m)} · first to ${m.first_to}</span></div>
+      <div class="note" style="margin:2px 0">${m.inplay?`🎯 Playing${sc}`:`${m.ra?"✅":"⏳"} ${esc(m.a)} · ${m.rb?"✅":"⏳"} ${esc(m.b)}`}</div>
+      <div class="row" style="gap:8px;margin-top:6px">${m.video>0?`<button class="btn primary" data-ctlwatch="${m.id}">📺 Watch</button>`:""}${!m.inplay&&nudge?`<button class="btn" data-ctlnudge="${m.id}">🔔 Nudge both</button>`:""}<button class="btn" data-ctlset="${m.id}">📝 Set result</button></div>${setForm(m)}</div>`};
+  const playing=M.filter(m=>m.status==="scheduled"&&m.inplay),waiting=M.filter(m=>m.status==="scheduled"&&!m.inplay),done=M.filter(m=>m.status!=="scheduled");
+  const lob=(LOBBY||[]).find(t=>t.tid===d.id),nextIds=new Set(((lob&&lob.next)||[]).map(n=>n.id));
+  const called=waiting.filter(m=>nextIds.has(m.id)),later=waiting.filter(m=>!nextIds.has(m.id));
+  const fin=done.map(m=>`<div style="padding:6px 0;border-top:1px solid var(--line)">${m.status==="void"?"⛔":"✅"} <b>${esc(m.a)}</b> ${m.la??"-"}–${m.lb??"-"} <b>${esc(m.b)}</b> <span class="note">${where(m)}${m.noshow?` · 🚩 no-show: ${esc(m.noshow)}`:""}${m.status==="void"?" · not played":""}</span></div>`).join("");
+  const groups=lob&&lob.groups&&lob.groups.length?`<div class="card"><h3 style="margin-top:0">Group tables</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${lob.groups.map((g,i)=>`<div><b>Group ${i+1}</b>${g.map((r,k)=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0${k<2?";font-weight:700":""}"><span>${esc(r.name)}</span><span>${r.p} pl · ${r.ld>0?"+":""}${r.ld} · ${r.pts} pts</span></div>`).join("")}</div>`).join("")}</div></div>`:"";
+  o.innerHTML=`<div class="card"><h3 style="margin-top:0">${esc(d.name)}</h3><p style="margin:0">${st}</p><p class="note">Groups first to ${d.g_legs}, quarters first to ${d.ko_legs}, semis and final first to ${d.final_legs}. Updates every 4 seconds.</p></div>
+    <div class="card"><h3 style="margin-top:0">🎯 Playing now (${playing.length})</h3>${playing.map(row).join("")||'<p class="note">Nobody on the oche right now.</p>'}</div>
+    <div class="card"><h3 style="margin-top:0">⏳ Called, waiting to start (${called.length})</h3>${called.map(row).join("")||'<p class="note">None.</p>'}</div>
+    ${later.length?`<div class="card"><h3 style="margin-top:0">🪑 Not called yet (${later.length})</h3>${later.map(m=>row(m,false)).join("")}</div>`:""}
+    ${groups}${players}
+    <div class="card"><h3 style="margin-top:0">Finished (${done.length})</h3>${fin||'<p class="note">None yet.</p>'}</div>`;
+  o.querySelectorAll("[data-ctlwatch]").forEach(b=>b.onclick=()=>watchOpen(+b.dataset.ctlwatch));
+  o.querySelectorAll("[data-ctlnudge]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("v3_cup_nudge",{p_match:+b.dataset.ctlnudge});toast11(error?error.message:"🔔 Both players nudged.",4000);b.disabled=false});
+  o.querySelectorAll("[data-ctlset]").forEach(b=>b.onclick=()=>{CTL.form=+b.dataset.ctlset;cupCtlRender()});
+  o.querySelectorAll("[data-ctlcancel]").forEach(b=>b.onclick=()=>{CTL.form=null;cupCtlRender()});
+  o.querySelectorAll("[data-ctlsave]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("v3_cup_set_result",{p_match:+b.dataset.ctlsave,p_a:+$("ctlA").value,p_b:+$("ctlB").value});
+    if(error){b.disabled=false;toast11(error.message,5000);return}CTL.form=null;toast11("📝 Result saved.",3000);cupCtlTick()})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cupctl]");if(b){e.preventDefault();cupCtlOpen(+b.dataset.cupctl)}});
 
 {const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
