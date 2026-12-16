@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-b3DbAcMEsWtyWmX1MBuf5NPtvNSJT3scWMNMwOKBsio=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-HMUuW4SldpAF5A+75RBauigscFNfRZZtGXhl9l/Pxqg=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -941,7 +941,7 @@ async function setQuality(k){V.q=k;const q=VQ[k];if(V.canvas){V.canvas.width=q.w
   applyBitrate();const b=$("vHd");if(b)b.textContent=k==="hd"?"Normal":"HD"}
 function stopCamera(rerender){sfuStop();cancelAnimationFrame(V.raf);if(V.raw)V.raw.getTracks().forEach(t=>t.stop());if(V.out)V.out.getTracks().forEach(t=>t.stop());V.raw=null;V.out=null;V.canvas=null;V.live=false;V.setup=false;
   if(V.pc)V.pc.getTransceivers().forEach(t=>{try{t.sender.replaceTrack(null)}catch(_){}});if(rerender)renderScorer()}
-function toggleMute(){V.muted=!V.muted;if(V.raw)V.raw.getAudioTracks().forEach(t=>t.enabled=!V.muted);$("vMute").textContent=V.muted?"Unmute":"Mute"}
+function toggleMute(){if(V.muted&&CUPN&&CUPN.mute){toast11("🔇 Mics are muted for this Cup by the admin.",4000);return}V.muted=!V.muted;if(V.raw)V.raw.getAudioTracks().forEach(t=>t.enabled=!V.muted);$("vMute").textContent=V.muted?"Unmute":"Mute"}
 
 // ---------- connection: Supabase Realtime for signalling, WebRTC for media ----------
 // Side A always makes the offer. Every message carries this device's session id (sid) and the offer id (oid),
@@ -4205,7 +4205,7 @@ function cupRender(n){const o=cupBox(),c=$("cupCard");const where=n.stage==="Gro
 async function cupOpen(id){if(CUPOPENING)return;CUPOPENING=true;try{cupHide();if(!MATCHES.find(x=>x.id===id))await load();await openScorer(id,"online")}catch(e){console.warn(e)}finally{CUPOPENING=false}}
 async function cupPoll(){clearTimeout(CUPT);let wait=45000;
   try{if(ME&&document.visibilityState==="visible"){const {data,error}=await db.rpc("v3_cup_next");if(!error){
-      const prev=CUPN;CUPN=data;
+      const prev=CUPN;CUPN=data;try{if(data&&data.mute)cupMute()}catch(_){}
       if(data){wait=5000;const inIt=CUR==="scorer"&&SC&&SC.m&&SC.m.id===data.id;
         if(inIt||data.mode==="wait")cupHide();
         else if(data.mode==="playing"&&prev&&prev.id===data.id&&prev.mode==="call")cupOpen(data.id);
@@ -4353,6 +4353,10 @@ function cupCtlRender(){const d=CTL.d,o=$("ctlOut");if(!d||!o)return;const hm=x=
   o.querySelectorAll("[data-ctlsave]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("v3_cup_set_result",{p_match:+b.dataset.ctlsave,p_a:+$("ctlA").value,p_b:+$("ctlB").value});
     if(error){b.disabled=false;toast11(error.message,5000);return}CTL.form=null;toast11("📝 Result saved.",3000);cupCtlTick()})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cupctl]");if(b){e.preventDefault();cupCtlOpen(+b.dataset.cupctl)}});
+
+// ---------- 58. Admin can mute every player's mic for a Cup ----------
+function cupMute(){if(!V||!V.raw)return;let ch=false;V.raw.getAudioTracks().forEach(t=>{if(t.enabled){t.enabled=false;ch=true}});if(!V.muted){V.muted=true;ch=true}
+  const b=$("vMute");if(b)b.textContent="Unmute";if(ch)toast11("🔇 Your mic has been muted for the Cup.",4000)}
 
 {const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
