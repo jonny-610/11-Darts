@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-yIdOfKGhs92Uhcls3d+uTPCT0tC0GyQoRgbLfyxO5P0=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-29zYaQGc/85Rn+EQrIxe8unO7NZVxrEAxpGR/8/Y5nM=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3704,7 +3704,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
       ${(()=>{const list=U3P.filter(p=>p.status!=="Withdrawn").map(p=>({p,e:ent.some(x=>x.player_id===p.id),s:!!p.user_id})).sort((x,y)=>(y.e&&y.s)-(x.e&&x.s)||y.e-x.e||y.s-x.s||x.p.name.localeCompare(y.p.name));
         const ready=list.filter(x=>x.e&&x.s).length,tk=v=>v?'<span style="color:#1F7A4A;font-weight:800;font-size:18px">✓</span>':'';
         return `<p id="uCupTick" style="margin:6px 0"><b>${ready} ready for the draw</b> <span class="note">(entered and signed in)</span></p><div class="tw"><table><tr><th style="text-align:left">Player</th><th>Entered</th><th>Signed in</th></tr>${list.map(x=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td style="text-align:left">${esc(x.p.name)}${x.e&&x.s?" 🎯":""}</td><td>${tk(x.e)}</td><td>${tk(x.s)}</td></tr>`).join("")}</table></div><p class="note" style="margin-top:6px">🎯 = in the draw. Entered but not signed in? Use the join link before 13:50 or you're left out.</p>`})()}
-      <p>Groups of 3 drawn at random at 13:50. Everyone plays everyone in their group once, <b>best of 5</b> (first to 3). <b>Top 2 in each group go through</b> to a random knockout draw. Quarter-finals best of 5, <b>semi-finals and final best of 7</b> (first to 4). Your match pops up when it's your turn: tap I'm ready, then spin the wheel to see who throws first. Played online on 11 Darts, each on your own phone with video. <b>The final score on the scorer is the result.</b></p>
+      <p>Groups of 3 drawn at random at 13:50. Everyone plays everyone in their group once, <b>best of 5</b> (first to 3). <b>Top 2 in each group go through</b> to a random knockout draw. Quarter-finals best of 5, <b>semi-finals and final best of 7</b> (first to 4). Your match pops up when it's your turn: tap I'm ready, then spin the wheel to see who throws first. <b>Once one player is ready, the other has 5 minutes to tap ready or loses that match.</b> When the groups finish, everyone gets 5 minutes' notice before the knockouts. Played online on 11 Darts, each on your own phone with video. <b>The final score on the scorer is the result.</b></p>
       <p class="note"><b>To be in the draw you must open the join link and pick your name before 13:50.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn" data-golive="1">🔴 Live scores</button>${me?`<button class="btn" data-camtest="1">📷 Test my camera</button>`:""}</div>
       ${U3ROLE==="admin"&&U3CAM?`<details id="uCamDet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
@@ -4166,7 +4166,7 @@ function uovGo(t){const [tab,sel]=t.split("|");if(tab&&tab!==U3TAB){U3TAB=tab;re
     const box=el.tagName==="H3"||el.tagName==="SUMMARY"||el.tagName==="H2"?el:el;box.style.transition="background .6s";box.style.background="rgba(201,161,59,.35)";box.style.borderRadius="8px";setTimeout(()=>{box.style.background=""},1600)},60)}
 
 // ---------- 51. Unit Cups: get pulled into your match, tap I'm ready, bull up for who throws first ----------
-let CUPN=null,CUPT=null,CUPSNOOZE=0,CUPOPENING=false,BULLT=null;
+let CUPCD=null,CUPN=null,CUPT=null,CUPSNOOZE=0,CUPOPENING=false,BULLT=null;
 const BULLV={50:"🎯 Bullseye",25:"🟢 Outer bull",0:"⚪ Missed"};
 async function cupPreInit(id){try{const {data,error}=await db.rpc("v3_cup_pre",{p_match:id});if(error||!MS||!SC||SC.m.id!==id)return;
   MS.cup=true;MS.side=data.side;MS.bull=data.bull;bullApply();msRender();clearInterval(BULLT);BULLT=setInterval(bullPoll,1500)}catch(_){}}
@@ -4184,18 +4184,24 @@ function bullHTML(A,Bp){const b=MS.bull||{r:1},me=MS.side,op=me==="A"?"B":"A",op
   return h+`<div class="ms-tiles">${[50,25,0].map(v=>`<button type="button" data-bull="${v}" style="min-height:64px;font-size:18px"><span>${BULLV[v]}</span></button>`).join("")}</div>`}
 function cupBox(){let o=$("cupPull");if(o)return o;o=document.createElement("div");o.id="cupPull";o.className="reppop";o.style.zIndex="85";o.setAttribute("role","dialog");o.setAttribute("aria-label","Your Cup match");
   o.innerHTML=`<div class="card" id="cupCard" style="text-align:center"></div>`;document.body.appendChild(o);return o}
-function cupHide(){const o=$("cupPull");if(o)o.remove()}
+function cupHide(){clearInterval(CUPCD);const o=$("cupPull");if(o)o.remove()}
 function cupRender(n){const o=cupBox(),c=$("cupCard");const where=n.stage==="Group"?`Group ${n.grp}`:esc(n.stage||"Knockout");
   const head=`<p class="note" style="margin:0">${esc(n.tname)} · ${where} · first to ${n.first_to}</p>`;
   if(n.mode==="playing"){c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is on</h2><p style="font-size:19px">You v <b>${esc(n.opp||"?")}</b></p><button class="btn primary" id="cupGo" style="width:100%;min-height:58px;font-size:19px">Go to my match</button>`;
     $("cupGo").onclick=()=>cupOpen(n.id);return}
   c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is ready</h2><p style="font-size:20px;margin:6px 0">You v <b>${esc(n.opp||"?")}</b></p>
-    <p class="note" style="margin:4px 0 12px">${n.ready_opp?`✅ ${esc(n.opp)} is ready.`:n.opp_online?`🟢 ${esc(n.opp)} is online.`:`⏳ Waiting for ${esc(n.opp)} to open 11 Darts.`}</p>
-    ${n.ready_me?`<p style="font-size:18px"><b>✅ You're ready.</b></p><p class="note" aria-live="polite">Waiting for ${esc(n.opp)} to tap ready. The match opens by itself.</p>`
+    <p class="note" style="margin:4px 0 12px">${n.ready_opp?`✅ ${esc(n.opp)} is ready. <b>Tap ready within 5 minutes or you lose this match.</b>`:n.opp_online?`🟢 ${esc(n.opp)} is online.`:`⏳ Waiting for ${esc(n.opp)} to open 11 Darts.`}</p>
+    ${n.ready_me?`<p style="font-size:18px"><b>✅ You're ready.</b></p><p class="note" aria-live="polite">Waiting for ${esc(n.opp)} to tap ready. The match opens by itself.</p>${n.ready_secs!=null?`<p id="cupCd" style="font-size:17px;margin:8px 0"></p><button class="btn primary" id="cupClaim" hidden style="width:100%;min-height:58px;font-size:19px">🏆 Claim the win</button>`:""}`
       :`<p>Get to your board with your camera set up, then tap:</p><button class="btn primary" id="cupReady" style="width:100%;min-height:64px;font-size:22px">✅ I'm ready</button>`}
     <button class="btn" id="cupLater" style="margin-top:12px">Not yet (ask me again in 1 minute)</button>`;
   const r=$("cupReady");if(r)r.onclick=async()=>{r.disabled=true;const {error}=await db.rpc("v3_cup_ready",{p_match:n.id});if(error){r.disabled=false;toast11(error.message,5000);return}cupPoll()};
-  $("cupLater").onclick=()=>{CUPSNOOZE=Date.now()+60000;cupHide()}}
+  $("cupLater").onclick=()=>{CUPSNOOZE=Date.now()+60000;cupHide()};
+  clearInterval(CUPCD);if(n.ready_me&&n.ready_secs!=null){const end=Date.now()+(300-n.ready_secs)*1000;
+    const tick=()=>{const cd=$("cupCd"),cl=$("cupClaim");if(!cd){clearInterval(CUPCD);return}const left=Math.max(0,Math.round((end-Date.now())/1000));
+      if(left>0){cd.innerHTML=`If ${esc(n.opp)} isn't ready in <b>${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</b>, you win this match.`;if(cl)cl.hidden=true}
+      else{cd.innerHTML=`<b>${esc(n.opp)} didn't tap ready in time.</b>`;if(cl)cl.hidden=false}};
+    tick();CUPCD=setInterval(tick,1000);
+    const cl=$("cupClaim");if(cl)cl.onclick=async()=>{cl.disabled=true;const {error}=await db.rpc("v3_cup_claim",{p_match:n.id});if(error){cl.disabled=false;toast11(error.message,5000);return}toast11("🏆 You win that match. Next one pops up when it's ready.",6000);cupHide();try{await load()}catch(_){}cupPoll()}}}
 async function cupOpen(id){if(CUPOPENING)return;CUPOPENING=true;try{cupHide();if(!MATCHES.find(x=>x.id===id))await load();await openScorer(id,"online")}catch(e){console.warn(e)}finally{CUPOPENING=false}}
 async function cupPoll(){clearTimeout(CUPT);let wait=45000;
   try{if(ME&&document.visibilityState==="visible"){const {data,error}=await db.rpc("v3_cup_next");if(!error){
