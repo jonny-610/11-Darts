@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-50jvKK3JXlLEy0HiwNEuJpQN14fZHSsEbvLSiitebkM=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-GFiwGNG5xUzDZokBllv3m8c/Ye9pFX8gVbteytDlH8M=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3706,7 +3706,7 @@ function renderUnit(){const o=$("unitOut");if(!o)return;
         return `<p id="uCupTick" style="margin:6px 0"><b>${ready} ready for the draw</b> <span class="note">(entered and signed in)</span></p><div class="tw"><table><tr><th style="text-align:left">Player</th><th>Entered</th><th>Signed in</th></tr>${list.map(x=>`<tr${me&&x.p.id===me.id?' style="font-weight:800"':""}><td style="text-align:left">${esc(x.p.name)}${x.e&&x.s?" 🎯":""}</td><td>${tk(x.e)}</td><td>${tk(x.s)}</td></tr>`).join("")}</table></div><p class="note" style="margin-top:6px">🎯 = in the draw. Entered but not signed in? Use the join link before 13:50 or you're left out.</p>`})()}
       <p>Groups of 3 drawn at random at 13:50. Everyone plays everyone in their group once, <b>best of 5</b> (first to 3). <b>Top 2 in each group go through</b> to a random knockout draw. Quarter-finals best of 5, <b>semi-finals and final best of 7</b> (first to 4). Your match pops up when it's your turn: tap I'm ready, then spin the wheel to see who throws first. <b>Once one player is ready, the other has 5 minutes to tap ready or loses that match.</b> When the groups finish, everyone gets 5 minutes' notice before the knockouts. Played online on 11 Darts, each on your own phone with video. <b>The final score on the scorer is the result.</b></p>
       <p class="note"><b>To be in the draw you must open the join link and pick your name before 13:50.</b> Anyone not signed in is left out. Not online within 15 minutes of a knockout match? Your opponent goes through.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn" data-golive="1">🔴 Live scores</button>${me?`<button class="btn" data-camtest="1">📷 Test my camera</button><button class="btn" data-bcsetup="1">📲 Second phone as board camera</button>`:""}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${t.status==="open"&&me?`<button class="btn ${inn?"":"primary"}" data-ucup="${t.id}" data-in="${inn?0:1}">${inn?"Withdraw my entry":"Enter"}</button>`:""}${t.t_id?`<button class="btn" data-utview="${t.t_id}">Open the Cup: draw, groups, my matches</button>`:""}<button class="btn primary" data-golive="1">🏟️ Holding area: live scores and who's waiting</button>${me?`<button class="btn" data-camtest="1">📷 Test my camera</button><button class="btn" data-bcsetup="1">📲 Second phone as board camera</button>`:""}</div>
       ${U3ROLE==="admin"&&U3CAM?`<details id="uCamDet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Camera tests (${ent.filter(e=>{const p=U3P.find(x=>x.id===e.player_id);const c=p&&U3CAM[p.user_id];return c&&c.camera&&(c.relay||c.direct)}).length} of ${ent.length} passed)</summary>
         ${ent.map(e=>{const p=U3P.find(x=>x.id===e.player_id)||{};const c=U3CAM[p.user_id];return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(U3PN(e.player_id))}: ${!p.user_id?"<span class='note'>not signed in yet</span>":!c?"<span class='note'>not tested yet</span>":(c.camera&&(c.relay||c.direct))?"✅ passed"+(c.relay?"":" <span class='note'>(no relay)</span>"):"❌ "+(c.camera?"connection":"camera")+" problem"}</div>`}).join("")}</details>`:""}</div>`}).join(""):`<div class="card"><p>No cups yet.</p></div>`}
   else if(U3TAB==="admin"&&U3ROLE==="admin"){const cl=U3P.filter(p=>p.claim_user),dis=U3R.filter(r=>r.disputed);
@@ -4062,9 +4062,9 @@ async function recentJoinsCard(c){const busy=async(fn)=>{try{await fn()}catch(e)
   d.querySelectorAll('select[id^="mvU_"]').forEach(sel=>sel.onchange=()=>{const id=sel.id.slice(4),u=units.find(x=>x.id===+sel.value),ps=$("mvP_"+id);ps.innerHTML=`<option value="">➕ New player</option>`+u.free.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")})}
 
 // ---------- 47. Live now: live scores of every match in progress ----------
-{const sec=document.createElement("section");sec.id="v-live";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="liveOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
+{const sec=document.createElement("section");sec.id="v-live";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="cupLobby" style="display:grid;gap:14px;margin-bottom:14px"></div><div id="liveOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
 let LIVE=[],LIVE_OPEN=null,LIVE_T=null,LIVE_AT=0;
-async function liveFetch(){const {data,error}=await db.rpc("v2_live_now");if(!error){LIVE=data||[];LIVE_AT=Date.now()}if(CUR==="live")renderLive()}
+async function liveFetch(){const [r,l]=await Promise.all([db.rpc("v2_live_now"),db.rpc("v3_cup_lobby").then(x=>x,()=>({error:1}))]);const {data,error}=r;if(!error){LIVE=data||[];LIVE_AT=Date.now()}if(l&&!l.error)LOBBY=l.data||[];if(CUR==="live"){renderLive();renderLobby()}}
 function liveLoop(){clearInterval(LIVE_T);LIVE_T=setInterval(()=>{if(CUR!=="live"){clearInterval(LIVE_T);LIVE_T=null;return}if(document.visibilityState==="visible")liveFetch()},3000)}
 function liveSum(x){const st=x.state||{legs:[]},L=st.legs&&st.legs.length?st.legs[st.legs.length-1]:{visits:[],starter:"A"};
   const rem=p=>(x.start||501)-(L.visits||[]).filter(v=>v.p===p).reduce((s,v)=>s+(+v.s||0),0);
@@ -4193,15 +4193,15 @@ function cupRender(n){const o=cupBox(),c=$("cupCard");const where=n.stage==="Gro
     <p class="note" style="margin:4px 0 12px">${n.ready_opp?`✅ ${esc(n.opp)} is ready. <b>Tap ready within 5 minutes or you lose this match.</b>`:n.opp_online?`🟢 ${esc(n.opp)} is online.`:`⏳ Waiting for ${esc(n.opp)} to open 11 Darts.`}</p>
     ${n.ready_me?`<p style="font-size:18px"><b>✅ You're ready.</b></p><p class="note" aria-live="polite">Waiting for ${esc(n.opp)} to tap ready. The match opens by itself.</p>${n.ready_secs!=null?`<p id="cupCd" style="font-size:17px;margin:8px 0"></p><button class="btn primary" id="cupClaim" hidden style="width:100%;min-height:58px;font-size:19px">🏆 Claim the win</button>`:""}`
       :`<p>Get to your board with your camera set up, then tap:</p><button class="btn primary" id="cupReady" style="width:100%;min-height:64px;font-size:22px">✅ I'm ready</button>`}
-    <button class="btn" id="cupLater" style="margin-top:12px">Not yet (ask me again in 1 minute)</button>`;
+    <button class="btn" id="cupLater" style="margin-top:12px">Not yet (ask me again in 1 minute)</button><button class="btn" id="cupLobbyGo" style="margin-top:8px">🏟️ See the holding area</button>`;
   const r=$("cupReady");if(r)r.onclick=async()=>{r.disabled=true;const {error}=await db.rpc("v3_cup_ready",{p_match:n.id});if(error){r.disabled=false;toast11(error.message,5000);return}cupPoll()};
-  $("cupLater").onclick=()=>{CUPSNOOZE=Date.now()+60000;cupHide()};
+  $("cupLater").onclick=()=>{CUPSNOOZE=Date.now()+60000;cupHide()};{const lg=$("cupLobbyGo");if(lg)lg.onclick=()=>{CUPSNOOZE=Date.now()+20000;cupHide();show("live")}}
   clearInterval(CUPCD);if(n.ready_me&&n.ready_secs!=null){const end=Date.now()+(300-n.ready_secs)*1000;
     const tick=()=>{const cd=$("cupCd"),cl=$("cupClaim");if(!cd){clearInterval(CUPCD);return}const left=Math.max(0,Math.round((end-Date.now())/1000));
       if(left>0){cd.innerHTML=`If ${esc(n.opp)} isn't ready in <b>${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</b>, you win this match.`;if(cl)cl.hidden=true}
       else{cd.innerHTML=`<b>${esc(n.opp)} didn't tap ready in time.</b>`;if(cl)cl.hidden=false}};
     tick();CUPCD=setInterval(tick,1000);
-    const cl=$("cupClaim");if(cl)cl.onclick=async()=>{cl.disabled=true;const {error}=await db.rpc("v3_cup_claim",{p_match:n.id});if(error){cl.disabled=false;toast11(error.message,5000);return}toast11("🏆 You win that match. Next one pops up when it's ready.",6000);cupHide();try{await load()}catch(_){}cupPoll()}}}
+    const cl=$("cupClaim");if(cl)cl.onclick=async()=>{cl.disabled=true;const {error}=await db.rpc("v3_cup_claim",{p_match:n.id});if(error){cl.disabled=false;toast11(error.message,5000);return}toast11("🏆 You win that match. Next one pops up when it's ready.",6000);cupHide();try{await load()}catch(_){}show("live");cupPoll()}}}
 async function cupOpen(id){if(CUPOPENING)return;CUPOPENING=true;try{cupHide();if(!MATCHES.find(x=>x.id===id))await load();await openScorer(id,"online")}catch(e){console.warn(e)}finally{CUPOPENING=false}}
 async function cupPoll(){clearTimeout(CUPT);let wait=45000;
   try{if(ME&&document.visibilityState==="visible"){const {data,error}=await db.rpc("v3_cup_next");if(!error){
@@ -4257,6 +4257,25 @@ function bcSetupClose(){const ov=$("bcSetupPop");try{bcStop(true)}catch(_){}try{
   const h=o.querySelector(":scope > h2");if(h)h.hidden=true;const n=o.querySelector(":scope > p.note");if(n)n.hidden=true;
   const st=o.querySelector(".vstage");if(st)st.hidden=!B.on;[...o.querySelectorAll(":scope > p.note")].forEach(p=>{if(/Microphone/.test(p.textContent))p.hidden=true})}}}catch(e){console.warn(e)}return r}})();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bcsetup]");if(b){e.preventDefault();bcSetupOpen()}});
+
+// ---------- 54. Cup holding area: who's playing, who's up next (and ready), who's waiting, group tables ----------
+let LOBBY=[];
+function renderLobby(){const o=$("cupLobby");if(!o)return;if(!LOBBY.length){o.innerHTML="";return}
+  const hm=d=>new Date(d).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  o.innerHTML=LOBBY.map(t=>{const st=t.status==="open"?`Draw at <b>${hm(new Date(t.starts).getTime()-10*60000)}</b>, first matches at <b>${hm(t.starts)}</b>. ${t.entered} entered.`
+      :t.status==="groups"?(t.ko_at&&new Date(t.ko_at)>Date.now()?`⏱️ Group stage done. <b>Knockouts start at ${hm(t.ko_at)}.</b>`:"Group stage under way.")
+      :t.status==="knockout"?"Knockouts under way.":t.champion?`🏆 <b>Champion: ${esc(t.champion)}</b>`:"Finished.";
+    const pl=(t.playing||[]).map(p=>{const x=(LIVE||[]).find(y=>y.id===p.id);return x?`<li>🎯 <b>${esc(x.a)}</b> v <b>${esc(x.b)}</b>${x.live?` · ${liveSum(x).won("A")}–${liveSum(x).won("B")}`:""}</li>`:""}).join("");
+    const nx=(t.next||[]).map(n=>{const one=n.ra!==n.rb&&n.secs!=null,left=one?Math.max(0,300-n.secs):null;
+      return `<li style="padding:6px 0;border-bottom:1px solid var(--line)">${n.ra?"✅":"⏳"} <b>${esc(n.a)}</b> v ${n.rb?"✅":"⏳"} <b>${esc(n.b)}</b> <span class="note">${n.stage==="Group"?"Group "+n.grp:esc(n.stage||"")}</span>${one?`<div class="note">${left>0?`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} left to tap ready`:"Time's up: the ready player wins"}</div>`:""}</li>`}).join("");
+    const wt=(t.waiting||[]).map(w=>`<li>🪑 ${esc(w.name)} <span class="note">(${w.left} to play)</span></li>`).join("");
+    const gr=(t.groups||[]).map((g,i)=>`<div style="min-width:0"><h4 style="margin:8px 0 4px">Group ${i+1}</h4><table style="width:100%;font-size:15px;border-collapse:collapse"><tr class="note"><td style="text-align:left">Player</td><td style="text-align:center">P</td><td style="text-align:center">+/-</td><td style="text-align:center">Pts</td></tr>${g.map((r,k)=>`<tr style="border-top:1px solid var(--line)${k<2?";font-weight:700":""}"><td style="padding:5px 0;text-align:left">${k<2&&t.status!=="open"?"⬆️ ":""}${esc(r.name)}</td><td style="text-align:center">${r.p}</td><td style="text-align:center">${r.ld>0?"+":""}${r.ld}</td><td style="text-align:center">${r.pts}</td></tr>`).join("")}</table></div>`).join("");
+    return `<div class="card"><h2 style="margin-bottom:4px">🏟️ Holding area</h2><p style="margin:0 0 6px"><b>${esc(t.name)}</b></p><p class="note" style="margin:0">${st}</p>
+      <p class="note" style="margin:6px 0 0">Stay on this page. When it's your turn, your match pops up.</p>
+      ${pl?`<h3 style="margin:14px 0 4px">Playing now</h3><ul style="list-style:none;padding:0;margin:0;line-height:1.9">${pl}</ul><p class="note" style="margin:4px 0 0">Live scores are below.</p>`:""}
+      ${nx?`<h3 style="margin:14px 0 4px">Up next</h3><p class="note" style="margin:0 0 4px">✅ = tapped ready</p><ul style="list-style:none;padding:0;margin:0">${nx}</ul>`:""}
+      ${wt?`<h3 style="margin:14px 0 4px">Waiting for a free opponent</h3><ul style="list-style:none;padding:0;margin:0;line-height:1.9">${wt}</ul>`:""}
+      ${gr?`<h3 style="margin:14px 0 4px">Group tables</h3><p class="note" style="margin:0">Top 2 in each group go through.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">${gr}</div>`:""}</div>`}).join("")}
 
 {const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
