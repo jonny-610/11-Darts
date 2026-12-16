@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-GFiwGNG5xUzDZokBllv3m8c/Ye9pFX8gVbteytDlH8M=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-IvfHftalO+qNZAznK7b1UfNcJQILoA2PJBLI92ooByc=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -4186,14 +4186,14 @@ function cupBox(){let o=$("cupPull");if(o)return o;o=document.createElement("div
   o.innerHTML=`<div class="card" id="cupCard" style="text-align:center"></div>`;document.body.appendChild(o);return o}
 function cupHide(){clearInterval(CUPCD);const o=$("cupPull");if(o)o.remove()}
 function cupRender(n){const o=cupBox(),c=$("cupCard");const where=n.stage==="Group"?`Group ${n.grp}`:esc(n.stage||"Knockout");
-  const head=`<p class="note" style="margin:0">${esc(n.tname)} · ${where} · first to ${n.first_to}</p>`;
-  if(n.mode==="playing"){c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is on</h2><p style="font-size:19px">You v <b>${esc(n.opp||"?")}</b></p><button class="btn primary" id="cupGo" style="width:100%;min-height:58px;font-size:19px">Go to my match</button>`;
+  const head=`<p class="note" style="margin:0">${esc(n.tname)} · ${where} · first to ${n.first_to}</p>`,ordH=cupOrderHTML(n,true);
+  if(n.mode==="playing"){c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is on</h2><p style="font-size:19px">You v <b>${esc(n.opp||"?")}</b></p><button class="btn primary" id="cupGo" style="width:100%;min-height:58px;font-size:19px">Go to my match</button>${ordH}`;
     $("cupGo").onclick=()=>cupOpen(n.id);return}
   c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is ready</h2><p style="font-size:20px;margin:6px 0">You v <b>${esc(n.opp||"?")}</b></p>
     <p class="note" style="margin:4px 0 12px">${n.ready_opp?`✅ ${esc(n.opp)} is ready. <b>Tap ready within 5 minutes or you lose this match.</b>`:n.opp_online?`🟢 ${esc(n.opp)} is online.`:`⏳ Waiting for ${esc(n.opp)} to open 11 Darts.`}</p>
     ${n.ready_me?`<p style="font-size:18px"><b>✅ You're ready.</b></p><p class="note" aria-live="polite">Waiting for ${esc(n.opp)} to tap ready. The match opens by itself.</p>${n.ready_secs!=null?`<p id="cupCd" style="font-size:17px;margin:8px 0"></p><button class="btn primary" id="cupClaim" hidden style="width:100%;min-height:58px;font-size:19px">🏆 Claim the win</button>`:""}`
       :`<p>Get to your board with your camera set up, then tap:</p><button class="btn primary" id="cupReady" style="width:100%;min-height:64px;font-size:22px">✅ I'm ready</button>`}
-    <button class="btn" id="cupLater" style="margin-top:12px">Not yet (ask me again in 1 minute)</button><button class="btn" id="cupLobbyGo" style="margin-top:8px">🏟️ See the holding area</button>`;
+    <button class="btn" id="cupLater" style="margin-top:12px">Not yet (ask me again in 1 minute)</button><button class="btn" id="cupLobbyGo" style="margin-top:8px">🏟️ See the holding area</button>${ordH}`;
   const r=$("cupReady");if(r)r.onclick=async()=>{r.disabled=true;const {error}=await db.rpc("v3_cup_ready",{p_match:n.id});if(error){r.disabled=false;toast11(error.message,5000);return}cupPoll()};
   $("cupLater").onclick=()=>{CUPSNOOZE=Date.now()+60000;cupHide()};{const lg=$("cupLobbyGo");if(lg)lg.onclick=()=>{CUPSNOOZE=Date.now()+20000;cupHide();show("live")}}
   clearInterval(CUPCD);if(n.ready_me&&n.ready_secs!=null){const end=Date.now()+(300-n.ready_secs)*1000;
@@ -4207,11 +4207,12 @@ async function cupPoll(){clearTimeout(CUPT);let wait=45000;
   try{if(ME&&document.visibilityState==="visible"){const {data,error}=await db.rpc("v3_cup_next");if(!error){
       const prev=CUPN;CUPN=data;
       if(data){wait=5000;const inIt=CUR==="scorer"&&SC&&SC.m&&SC.m.id===data.id;
-        if(inIt)cupHide();
+        if(inIt||data.mode==="wait")cupHide();
         else if(data.mode==="playing"&&prev&&prev.id===data.id&&prev.mode==="call")cupOpen(data.id);
         else if(Date.now()<CUPSNOOZE&&data.mode==="call")cupHide();
         else cupRender(data)}
       else cupHide()}}}catch(_){}
+  try{cupGate()}catch(_){}if(CUR==="live")try{renderLobby()}catch(_){}
   CUPT=setTimeout(cupPoll,wait)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cupPoll()});
 setTimeout(cupPoll,4000);
@@ -4270,12 +4271,27 @@ function renderLobby(){const o=$("cupLobby");if(!o)return;if(!LOBBY.length){o.in
       return `<li style="padding:6px 0;border-bottom:1px solid var(--line)">${n.ra?"✅":"⏳"} <b>${esc(n.a)}</b> v ${n.rb?"✅":"⏳"} <b>${esc(n.b)}</b> <span class="note">${n.stage==="Group"?"Group "+n.grp:esc(n.stage||"")}</span>${one?`<div class="note">${left>0?`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} left to tap ready`:"Time's up: the ready player wins"}</div>`:""}</li>`}).join("");
     const wt=(t.waiting||[]).map(w=>`<li>🪑 ${esc(w.name)} <span class="note">(${w.left} to play)</span></li>`).join("");
     const gr=(t.groups||[]).map((g,i)=>`<div style="min-width:0"><h4 style="margin:8px 0 4px">Group ${i+1}</h4><table style="width:100%;font-size:15px;border-collapse:collapse"><tr class="note"><td style="text-align:left">Player</td><td style="text-align:center">P</td><td style="text-align:center">+/-</td><td style="text-align:center">Pts</td></tr>${g.map((r,k)=>`<tr style="border-top:1px solid var(--line)${k<2?";font-weight:700":""}"><td style="padding:5px 0;text-align:left">${k<2&&t.status!=="open"?"⬆️ ":""}${esc(r.name)}</td><td style="text-align:center">${r.p}</td><td style="text-align:center">${r.ld>0?"+":""}${r.ld}</td><td style="text-align:center">${r.pts}</td></tr>`).join("")}</table></div>`).join("");
-    return `<div class="card"><h2 style="margin-bottom:4px">🏟️ Holding area</h2><p style="margin:0 0 6px"><b>${esc(t.name)}</b></p><p class="note" style="margin:0">${st}</p>
+    const mine=CUPN&&CUPN.tid===t.tid?cupOrderHTML(CUPN,false):"";
+    return `<div class="card"><h2 style="margin-bottom:4px">🏟️ Holding area</h2><p style="margin:0 0 6px"><b>${esc(t.name)}</b></p><p class="note" style="margin:0">${st}</p>${mine}
       <p class="note" style="margin:6px 0 0">Stay on this page. When it's your turn, your match pops up.</p>
       ${pl?`<h3 style="margin:14px 0 4px">Playing now</h3><ul style="list-style:none;padding:0;margin:0;line-height:1.9">${pl}</ul><p class="note" style="margin:4px 0 0">Live scores are below.</p>`:""}
       ${nx?`<h3 style="margin:14px 0 4px">Up next</h3><p class="note" style="margin:0 0 4px">✅ = tapped ready</p><ul style="list-style:none;padding:0;margin:0">${nx}</ul>`:""}
       ${wt?`<h3 style="margin:14px 0 4px">Waiting for a free opponent</h3><ul style="list-style:none;padding:0;margin:0;line-height:1.9">${wt}</ul>`:""}
       ${gr?`<h3 style="margin:14px 0 4px">Group tables</h3><p class="note" style="margin:0">Top 2 in each group go through.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">${gr}</div>`:""}</div>`}).join("")}
+
+// ---------- 55. Cups: one match at a time, and your order of play ----------
+function cupOrderHTML(n,compact){const o=(n&&n.order)||[];if(!o.length)return "";
+  const row=(x,i)=>{const done=["confirmed","forfeit"].includes(x.st),now=(n.mode==="call"||n.mode==="playing")&&x.id===n.id,vd=x.st==="void";
+    const res=done?(x.my>x.their?`✅ Won ${x.my}–${x.their}`:`❌ Lost ${x.my}–${x.their}`):vd?"Not played":now?"<b>▶ Now</b>":"Later";
+    return `<li style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);${now?"font-weight:700":""}"><span style="min-width:0">${i+1}. v ${esc(x.opp||"?")}${x.stage&&x.stage!=="Group"?` <span class="note">(${esc(x.stage)})</span>`:""}</span><span style="white-space:nowrap">${res}</span></li>`};
+  return `<div style="margin-top:${compact?14:12}px;text-align:left"><h3 style="margin:0 0 4px;font-size:${compact?16:18}px">Your matches, in order</h3><ul style="list-style:none;padding:0;margin:0">${o.map(row).join("")}</ul>${n.mode==="wait"?`<p class="note" style="margin:6px 0 0">🪑 You're waiting for a free opponent. Your next match pops up as soon as they finish.</p>`:""}</div>`}
+function cupGate(){if(!CUPN||!CUPN.order)return;const cur=(CUPN.mode==="call"||CUPN.mode==="playing")?CUPN.id:null;
+  CUPN.order.forEach(x=>{if(x.st!=="scheduled")return;const later=x.id!==cur;
+    document.querySelectorAll(`[data-score="${x.id}"]`).forEach(b=>{b.hidden=later;const box=b.parentElement;if(!box)return;let n=box.querySelector(`.cupLater[data-for="${x.id}"]`);
+      if(later&&!n){n=document.createElement("span");n.className="note cupLater";n.dataset.for=x.id;n.textContent="⏳ Later: this match pops up when it's your turn.";box.appendChild(n)}
+      if(!later&&n)n.remove()})})}
+{const _rp2=renderPlay;renderPlay=function(){const r=_rp2.apply(this,arguments);try{cupGate()}catch(_){}return r}}
+{const _rt2=renderTourn;renderTourn=function(){const r=_rt2.apply(this,arguments);try{cupGate()}catch(_){}return r}}
 
 {const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
