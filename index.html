@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-ag16QM/ITrQvWMLGEGczNgbyjTkn+cDgdWdaWzJy5Nw=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-b3DbAcMEsWtyWmX1MBuf5NPtvNSJT3scWMNMwOKBsio=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -3538,7 +3538,7 @@ function dblState(log,n){let i=0,u=0;const res=[];for(const h of log){u++;if(h){
 // Join with 11darts.com/?unit=CODE. Members only: unit name, players and results are hidden from everyone else.
 let U3S=[],U3=null,U3P=[],U3R=[],U3T=[],U3E=[],U3ROLE=null,U3TAB="table",U3L=false,U3SG=[],U3SEA=[],U3PF=[],U3OCR=null,U3CAM=null,U3MEM=[],U3SP=[],U3ADJ=[],U3WO=[];
 function unitOne(){const live=U3SEA.find(x=>x.status==="live");if(!live)return null;const ids=new Set(U3SP.filter(x=>x.season_id===live.id).map(x=>x.player_id));return ids.size?{live,ids}:null}
-try{const q=new URLSearchParams(location.search).get("unit");if(q){localStorage.setItem("unitCode",q);history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
+try{const sp=new URLSearchParams(location.search),q=sp.get("unit");if(q){localStorage.setItem("unitCode",q);window.U3GO=true;const tb=sp.get("tab");window.U3TABQ=/^[a-z]{2,12}$/.test(tb||"")?tb:null;history.replaceState(null,"",location.pathname+location.hash)}}catch(_){}
 {const sec=document.createElement("section");sec.id="v-unit";sec.className="view";sec.hidden=true;sec.innerHTML='<div id="unitOut" style="display:grid;gap:14px"></div>';$("main").appendChild(sec)}
 async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   let code=null;try{code=localStorage.getItem("unitCode")}catch(_){}
@@ -3561,7 +3561,7 @@ async function unitLoad(){U3S=[];U3=null;if(!ME)return;
   U3SP=U3SEA.length?((await db.from("unit_season_players").select("season_id,player_id").in("season_id",U3SEA.map(x=>x.id))).data||[]):[];
   U3SG=(await db.from("unit_signups").select("*").eq("unit_id",U3.id).eq("season_label","Season 2")).data||[]}
 const _uLoad=load;load=async function(){const uv=CUR==="unit";const r=await _uLoad.apply(this,arguments);try{await unitLoad()}catch(e){console.warn(e)}
-  if(U3&&(uv||window.U3GO)){window.U3GO=false;U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit();try{window.scrollTo(0,0)}catch(_){}}
+  if(U3&&(uv||window.U3GO)){window.U3GO=false;if(window.U3TABQ){try{U3TAB=window.U3TABQ}catch(_){}window.U3TABQ=null}U3L=true;CUR="unit";document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-unit");renderUnit();try{window.scrollTo(0,0)}catch(_){}}
   else if(!ME){let c=null;try{c=localStorage.getItem("unitCode")}catch(_){}if(c)unitInviteNote()}
   else if(U3&&CUR==="play"){try{playPicker()}catch(_){}}return r};
 const _uRender=render;render=function(){const r=_uRender.apply(this,arguments);if(CUR==="unit")renderUnit();return r};
