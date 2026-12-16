@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-T77F9cw21iFWXlqdP82nISwGwTqDEmOLwhT21zhjG9A=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4IjU0FmHjA3fgUdsdEROyq4G1BzbA2rNJnEKGGm6JgU=' 'sha256-tlWnai8zuK1YPj4/pt2GByw3Z0uW1iLfyVuDvz/z+Ws=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gqtdhrlzyrhcdpuhjwov.supabase.co; connect-src 'self' https://gqtdhrlzyrhcdpuhjwov.supabase.co wss://gqtdhrlzyrhcdpuhjwov.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4A3878" media="(prefers-color-scheme: light)">
@@ -1029,7 +1029,7 @@ async function vSay(parts,cap){caption(cap);if(!CALLER)return;const tok=++VTOK;t
 function say(t){caption(t);if(!CALLER||!("speechSynthesis" in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=0.95;u.pitch=0.9;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){}}
 let ANN_ID=null;
 function callLast(){if(!SC)return;const st=SC.st;
-  if(st.legs.length===1&&!st.legs[0].visits.length&&!st.done&&ANN_ID!==SC.m.id){const f=turnOf(st.legs[0]);if(f){ANN_ID=SC.m.id;clearTimeout(window.REQ_T);{const nm=callName(f==="A"?SC.m.player_a:SC.m.player_b);vSay([...(SANTA?[{t:"Ho ho ho! Merry Christmas!"}]:[]),{k:"intro",t:"May the arrows be in your favour."},{t:nm},{k:"throw_first",t:"to throw first."},{k:"have_at_it",t:"Have at it!"}],(SANTA?"🎅 Ho ho ho! Merry Christmas! ":"")+"May the arrows be in your favour. "+nm+" to throw first. Have at it!")}}}
+  if(st.legs.length===1&&!st.legs[0].visits.length&&!st.done&&ANN_ID!==SC.m.id&&!MS&&!window.MSP){const f=turnOf(st.legs[0]);if(f){ANN_ID=SC.m.id;clearTimeout(window.REQ_T);{const nm=callName(f==="A"?SC.m.player_a:SC.m.player_b);vSay([...(SANTA?[{t:"Ho ho ho! Merry Christmas!"}]:[]),{k:"intro",t:"May the arrows be in your favour."},{t:nm},{k:"throw_first",t:"to throw first."},{k:"have_at_it",t:"Have at it!"}],(SANTA?"🎅 Ho ho ho! Merry Christmas! ":"")+"May the arrows be in your favour. "+nm+" to throw first. Have at it!")}}}
   let L=st.legs[st.legs.length-1];let last=L.visits[L.visits.length-1],legNo=st.legs.length;
   if(!last&&st.legs.length>1){L=st.legs[st.legs.length-2];last=L.visits[L.visits.length-1];legNo--}
   const key=SC.m.id+":"+legNo+":"+(last?L.visits.length:0);if(SAID===null){SAID=key;return}if(!last||key===SAID)return;SAID=key;
@@ -2630,10 +2630,10 @@ async function penStaff(){const box=$("stTop");const pd=penDiv();if(!box||!pd)re
 
 // --- Match set-up: before the first dart, check the match, choose your camera, keypad and caller, then start ---
 let MS=null;
-(function(){const _o=openScorer;openScorer=async function(id,mode){const r=await _o.apply(this,arguments);try{
-  if(SC&&SC.m&&SC.m.id===id&&!SC.st.legs.some(l=>l.visits.length)&&!SC.st.done){MS={cam:V.live?"this":B.on?"other":null,starter:SC.st.legs[0].starter||"A"};msRender()}else msClose()}catch(e){console.warn(e)}return r}})();
+(function(){const _o=openScorer;openScorer=async function(id,mode){window.MSP=true;let r;try{r=await _o.apply(this,arguments)}finally{window.MSP=false}try{
+  if(SC&&SC.m&&SC.m.id===id&&!SC.st.legs.some(l=>l.visits.length)&&!SC.st.done){MS={cam:V.live?"this":B.on?"other":null,starter:SC.st.legs[0].starter||"A"};msRender();if(mode==="online"&&SC.m.kind==="tournament")cupPreInit(SC.m.id)}else msClose()}catch(e){console.warn(e)}return r}})();
 (function(){const _sh=show;show=function(v){if(v!=="scorer"&&MS)msClose();return _sh.apply(this,arguments)}})();
-function msClose(){MS=null;const v=$("v-scorer");if(v)v.classList.remove("msetup");const c=$("msCard");if(c)c.remove()}
+function msClose(){clearInterval(BULLT);BULLT=null;MS=null;const v=$("v-scorer");if(v)v.classList.remove("msetup");const c=$("msCard");if(c)c.remove()}
 function msRender(){if(!MS||!SC)return msClose();const v=$("v-scorer");v.classList.add("msetup");let c=$("msCard");if(!c){c=document.createElement("div");c.id="msCard";c.className="card";v.prepend(c)}
   const m=SC.m,online=SC.mode==="online",A=m.player_a,Bp=m.player_b,kind=(typeof KIND!=="undefined"&&KIND[m.kind])||"Match";
   const camState=V.live?"✅ Your camera is live.":B.on?"✅ Board camera connected from your other phone.":B.state==="waiting"||B.state==="connecting"?"Waiting for your other phone…":V.setup?"Set your camera up below, then tap Confirm.":"";
@@ -2642,8 +2642,8 @@ function msRender(){if(!MS||!SC)return msClose();const v=$("v-scorer");v.classLi
    <div class="ms-vs"><b>${nameLink(A)}</b><span class="note">v</span><b>${nameLink(Bp)}</b></div>
    <div class="ms-sum"><span class="pill">${esc(kind)}</span><span class="pill">${esc(fmtLabel(m).replace(/^./,c=>c.toUpperCase()))}</span><span class="pill">${m.start_score||501}</span><span class="pill">Double out</span>${m.kind==="league"?'<span class="pill">Draw allowed</span>':""}</div>
    <p class="note">The match format is set when the match is made, so both players play the same thing.</p>
-   <h3>1. Who throws first?</h3><p class="note">Do a bull-off${online?" on camera":""} if you like, then pick the winner.</p>
-   <div class="ms-tiles">${tile("mst-a","🎯",esc(PN(A)),"throws first",MS.starter==="A")}${tile("mst-b","🎯",esc(PN(Bp)),"throws first",MS.starter==="B")}</div>
+   ${MS.cup?bullHTML(A,Bp):`<h3>1. Who throws first?</h3><p class="note">Do a bull-off${online?" on camera":""} if you like, then pick the winner.</p>
+   <div class="ms-tiles">${tile("mst-a","🎯",esc(PN(A)),"throws first",MS.starter==="A")}${tile("mst-b","🎯",esc(PN(Bp)),"throws first",MS.starter==="B")}</div>`}
    ${online?`<h3>2. Camera</h3><p class="note">Your opponent sees your board. Pick where the camera is.</p>
    <div class="ms-tiles">${tile("msc-this","📱","This phone","Stand this phone facing the board",MS.cam==="this")}${tile("msc-other","📲","Another phone","Scan a code with a second phone",MS.cam==="other")}${tile("msc-none","🚫","No camera","Score without video",MS.cam==="none")}</div>
    ${camState?`<p class="note" aria-live="polite"><b>${camState}</b></p>`:""}`:""}
@@ -2652,6 +2652,7 @@ function msRender(){if(!MS||!SC)return msClose();const v=$("v-scorer");v.classLi
    <div class="ms-tiles">${tile("ms-call","🔊","Caller "+(CALLER?"on":"off"),CALLER?"Scores are read out":"Tap to hear scores read out",CALLER)}</div>
    <div class="row" style="margin-top:10px"><button class="btn primary" id="msGo" style="min-height:52px;font-size:18px">Start the match</button><button class="btn" id="msBack">← Back</button></div><p class="err" id="msErr"></p>`;
   const on=(sel,f)=>c.querySelectorAll(sel).forEach(b=>b.onclick=f);
+  on("[data-bull]",async e=>{const b=e.currentTarget;b.disabled=true;await bullSend(+b.dataset.bull)});
   on("[data-mst-a]",()=>{MS.starter="A";msRender()});on("[data-mst-b]",()=>{MS.starter="B";msRender()});
   on("[data-msk-total]",()=>{DPAD="total";try{localStorage.setItem("11d-pad",DPAD)}catch(_){}msRender()});
   on("[data-msk-darts]",()=>{DPAD="darts";try{localStorage.setItem("11d-pad",DPAD)}catch(_){}msRender()});
@@ -2660,7 +2661,7 @@ function msRender(){if(!MS||!SC)return msClose();const v=$("v-scorer");v.classLi
   on("[data-msc-other]",async()=>{MS.cam="other";await camOtherPhone();msRender()});
   on("[data-msc-none]",()=>{MS.cam="none";stopCamera(false);renderCamSetup();msRender()});
   $("msBack").onclick=()=>{msClose();show("play");stopPoll()};
-  $("msGo").onclick=async()=>{const st=SC.st;if(!st.legs.some(l=>l.visits.length)&&st.legs[0].starter!==MS.starter){st.legs[0].starter=MS.starter;await saveSC()}
+  $("msGo").onclick=async()=>{if(MS.cup&&!(MS.bull&&MS.bull.w)){$("msErr").textContent="Bull up first: tap where your dart landed.";return}const st=SC.st;if(!st.legs.some(l=>l.visits.length)&&st.legs[0].starter!==MS.starter){st.legs[0].starter=MS.starter;await saveSC()}
     if(V.setup&&V.raw&&(V.raw.getVideoTracks().length||B.on)){V.setup=false;goLive();renderCamSetup()}
     msClose();renderScorer();window.scrollTo({top:0})};
   if(online){const cs=$("camSetup");if(cs&&cs.previousElementSibling!==c)c.after(cs)}}
@@ -4162,6 +4163,51 @@ function uovGo(t){const [tab,sel]=t.split("|");if(tab&&tab!==U3TAB){U3TAB=tab;re
     let d=el.tagName==="DETAILS"?el:el.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}
     el.style.scrollMarginTop="90px";el.scrollIntoView({behavior:"smooth",block:"start"});
     const box=el.tagName==="H3"||el.tagName==="SUMMARY"||el.tagName==="H2"?el:el;box.style.transition="background .6s";box.style.background="rgba(201,161,59,.35)";box.style.borderRadius="8px";setTimeout(()=>{box.style.background=""},1600)},60)}
+
+// ---------- 51. Unit Cups: get pulled into your match, tap I'm ready, bull up for who throws first ----------
+let CUPN=null,CUPT=null,CUPSNOOZE=0,CUPOPENING=false,BULLT=null;
+const BULLV={50:"🎯 Bullseye",25:"🟢 Outer bull",0:"⚪ Missed"};
+async function cupPreInit(id){try{const {data,error}=await db.rpc("v3_cup_pre",{p_match:id});if(error||!MS||!SC||SC.m.id!==id)return;
+  MS.cup=true;MS.side=data.side;MS.bull=data.bull;bullApply();msRender();clearInterval(BULLT);BULLT=setInterval(bullPoll,1500)}catch(_){}}
+async function bullPoll(){if(!MS||!MS.cup||!SC){clearInterval(BULLT);BULLT=null;return}if(MS.bull&&MS.bull.w){clearInterval(BULLT);BULLT=null;return}
+  const {data,error}=await db.rpc("v3_cup_pre",{p_match:SC.m.id});if(error||!MS)return;const before=JSON.stringify(MS.bull);MS.bull=data.bull;bullApply();if(JSON.stringify(MS.bull)!==before)msRender()}
+function bullApply(){if(MS&&MS.bull&&MS.bull.w)MS.starter=MS.bull.w}
+async function bullSend(v){if(!MS||!SC)return;const r=(MS.bull&&MS.bull.r)||1;const {data,error}=await db.rpc("v3_cup_bull",{p_match:SC.m.id,p_round:r,p_val:v});
+  if(error){const e=$("msErr");if(e)e.textContent=error.message;msRender();return}MS.bull=data;bullApply();msRender()}
+function bullHTML(A,Bp){const b=MS.bull||{r:1},me=MS.side,op=me==="A"?"B":"A",opN=esc(PN(me==="A"?Bp:A));
+  let h=`<h3>1. Bull up: who throws first?</h3>`;
+  if(b.w){const meWon=b.w===me;return h+`<p style="font-size:19px;margin:6px 0"><b>🏆 ${meWon?"You win the bull":opN+" wins the bull"}</b>${b[me]!=null?` (you: ${BULLV[b[me]]}, ${opN}: ${BULLV[b[op]]})`:""}.</p><p class="note"><b>${meWon?"You throw":opN+" throws"} first.</b> Tap Start the match below.</p>`}
+  h+=`<p class="note">Both of you throw one dart at the bull${SC&&SC.mode==="online"?" on camera":""}. Tap where yours landed. The best one throws first.${b.r>1?` <b>Round ${b.r}.</b>`:""}</p>`;
+  if(b.tie!=null&&b[me]==null)h+=`<p style="font-size:18px;margin:6px 0"><b>🤝 Both ${BULLV[b.tie].replace(/^\S+ /,"")}. Throw again!</b></p>`;
+  if(b[me]!=null)return h+`<p style="font-size:18px;margin:6px 0">You: <b>${BULLV[b[me]]}</b></p><p class="note" aria-live="polite">⏳ Waiting for ${opN} to throw…</p>`;
+  return h+`<div class="ms-tiles">${[50,25,0].map(v=>`<button type="button" data-bull="${v}" style="min-height:64px;font-size:18px"><span>${BULLV[v]}</span></button>`).join("")}</div>`}
+function cupBox(){let o=$("cupPull");if(o)return o;o=document.createElement("div");o.id="cupPull";o.className="reppop";o.style.zIndex="85";o.setAttribute("role","dialog");o.setAttribute("aria-label","Your Cup match");
+  o.innerHTML=`<div class="card" id="cupCard" style="text-align:center"></div>`;document.body.appendChild(o);return o}
+function cupHide(){const o=$("cupPull");if(o)o.remove()}
+function cupRender(n){const o=cupBox(),c=$("cupCard");const where=n.stage==="Group"?`Group ${n.grp}`:esc(n.stage||"Knockout");
+  const head=`<p class="note" style="margin:0">${esc(n.tname)} · ${where} · first to ${n.first_to}</p>`;
+  if(n.mode==="playing"){c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is on</h2><p style="font-size:19px">You v <b>${esc(n.opp||"?")}</b></p><button class="btn primary" id="cupGo" style="width:100%;min-height:58px;font-size:19px">Go to my match</button>`;
+    $("cupGo").onclick=()=>cupOpen(n.id);return}
+  c.innerHTML=`${head}<h2 style="margin:8px 0">🎯 Your match is ready</h2><p style="font-size:20px;margin:6px 0">You v <b>${esc(n.opp||"?")}</b></p>
+    <p class="note" style="margin:4px 0 12px">${n.ready_opp?`✅ ${esc(n.opp)} is ready.`:n.opp_online?`🟢 ${esc(n.opp)} is online.`:`⏳ Waiting for ${esc(n.opp)} to open 11 Darts.`}</p>
+    ${n.ready_me?`<p style="font-size:18px"><b>✅ You're ready.</b></p><p class="note" aria-live="polite">Waiting for ${esc(n.opp)} to tap ready. The match opens by itself.</p>`
+      :`<p>Get to your board with your camera set up, then tap:</p><button class="btn primary" id="cupReady" style="width:100%;min-height:64px;font-size:22px">✅ I'm ready</button>`}
+    <button class="btn" id="cupLater" style="margin-top:12px">Not yet (ask me again in 1 minute)</button>`;
+  const r=$("cupReady");if(r)r.onclick=async()=>{r.disabled=true;const {error}=await db.rpc("v3_cup_ready",{p_match:n.id});if(error){r.disabled=false;toast11(error.message,5000);return}cupPoll()};
+  $("cupLater").onclick=()=>{CUPSNOOZE=Date.now()+60000;cupHide()}}
+async function cupOpen(id){if(CUPOPENING)return;CUPOPENING=true;try{cupHide();if(!MATCHES.find(x=>x.id===id))await load();await openScorer(id,"online")}catch(e){console.warn(e)}finally{CUPOPENING=false}}
+async function cupPoll(){clearTimeout(CUPT);let wait=45000;
+  try{if(ME&&document.visibilityState==="visible"){const {data,error}=await db.rpc("v3_cup_next");if(!error){
+      const prev=CUPN;CUPN=data;
+      if(data){wait=5000;const inIt=CUR==="scorer"&&SC&&SC.m&&SC.m.id===data.id;
+        if(inIt)cupHide();
+        else if(data.mode==="playing"&&prev&&prev.id===data.id&&prev.mode==="call")cupOpen(data.id);
+        else if(Date.now()<CUPSNOOZE&&data.mode==="call")cupHide();
+        else cupRender(data)}
+      else cupHide()}}}catch(_){}
+  CUPT=setTimeout(cupPoll,wait)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cupPoll()});
+setTimeout(cupPoll,4000);
 
 {const _lvShow=show;show=function(v){if(v!=="live")watchClose();const r=_lvShow.apply(this,arguments);if(v==="live"&&ME){renderLive();liveFetch();liveLoop()}return r}}
 
